@@ -1,16 +1,13 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="es">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <title>Configuración — APTIM PERÚ</title>
   <link rel="stylesheet" href="css/styles.css">
-
-  <!-- PWA -->
   <link rel="manifest" href="manifest.json">
   <meta name="theme-color" content="#1a3a5c">
   <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="Charlas APTIM">
   <link rel="apple-touch-icon" href="assets/icon-192.png">
   <link rel="icon" type="image/png" sizes="192x192" href="assets/icon-192.png">
@@ -19,90 +16,91 @@
 
 <header class="header">
   <div class="header-logo">
-    <img src="assets/logo.png" alt="APTIM" style="height:38px; width:auto;">
+    <img src="assets/logo.png" alt="APTIM" style="height:34px;width:auto;">
   </div>
   <div class="header-texto">
-    <h1>Configuración del Sistema</h1>
+    <h1>Configuración</h1>
     <p>APTIM PERÚ S.A.C.</p>
   </div>
   <nav class="header-nav">
-    <a href="index.html"     class="btn-nav">📋 Nueva Charla</a>
-    <a href="historial.html" class="btn-nav">📂 Historial</a>
+    <a href="index.html"     class="btn-nav">Inicio</a>
+    <a href="historial.html" class="btn-nav">Historial</a>
+    <a href="personal.html"  class="btn-nav">Personal</a>
   </nav>
 </header>
 
 <div class="contenedor">
 
-  <!-- ── EmailJS ── -->
+  <!-- ── Contraseña EHS ── -->
   <div class="card" style="margin-top:20px;">
-    <div class="card-titulo"><span class="icono">📧</span> Configuración de Correo (EmailJS)</div>
-
-    <div id="estado-emailjs" style="padding:10px 14px; border-radius:8px; margin-bottom:16px; font-size:0.88rem;">
-    </div>
-
-    <p style="font-size:0.83rem; color:#6b7280; margin-bottom:16px; line-height:1.6;">
-      Para enviar correos automáticos, necesita una cuenta gratuita en
-      <a href="https://www.emailjs.com" target="_blank" style="color:#2563a8;">emailjs.com</a>.
-      Una vez creada su cuenta, Service y Template, ingrese los datos aquí.
+    <div class="card-titulo"><span class="icono">🔑</span> Contraseña de Acceso EHS</div>
+    <p style="font-size:0.83rem;color:#6b7280;margin-bottom:16px;line-height:1.6;">
+      Esta contraseña protege el acceso al Historial de Charlas.
     </p>
 
     <div class="form-grupo">
-      <label>Public Key</label>
-      <input type="text" id="ejs-public-key" placeholder="Ej: abc123XYZ...">
+      <label for="pass-actual">Contraseña actual</label>
+      <div class="password-wrapper">
+        <input type="password" id="pass-actual" placeholder="Contraseña actual">
+        <button type="button" class="btn-eye" onclick="togglePassword(this)">
+          <span class="eye-icon"><svg width="20" height="20" viewBox="0 0 20 20" fill="currentColor"><path d="M10 12a2 2 0 100-4 2 2 0 000 4z"/><path fill-rule="evenodd" d="M.458 10C1.732 5.943 5.522 3 10 3s8.268 2.943 9.542 7c-1.274 4.057-5.064 7-9.542 7S1.732 14.057.458 10zM14 10a4 4 0 11-8 0 4 4 0 018 0z" clip-rule="evenodd"/></svg></span>
+        </button>
+      </div>
     </div>
     <div class="form-grupo">
-      <label>Service ID</label>
-      <input type="text" id="ejs-service-id" placeholder="Ej: service_xxxxxxx">
+      <label for="pass-nueva">Nueva contraseña</label>
+      <div class="password-wrapper">
+        <input type="password" id="pass-nueva" placeholder="Mínimo 6 caracteres">
+        <button type="button" class="btn-eye" onclick="togglePassword(this)">
+          <span class="eye-icon"><svg width="20" height="20" viewBox="0 0 20 20" fill="currentColor"><path d="M10 12a2 2 0 100-4 2 2 0 000 4z"/><path fill-rule="evenodd" d="M.458 10C1.732 5.943 5.522 3 10 3s8.268 2.943 9.542 7c-1.274 4.057-5.064 7-9.542 7S1.732 14.057.458 10zM14 10a4 4 0 11-8 0 4 4 0 018 0z" clip-rule="evenodd"/></svg></span>
+        </button>
+      </div>
     </div>
     <div class="form-grupo">
-      <label>Template ID</label>
-      <input type="text" id="ejs-template-id" placeholder="Ej: template_xxxxxxx">
+      <label for="pass-confirmar">Confirmar nueva contraseña</label>
+      <div class="password-wrapper">
+        <input type="password" id="pass-confirmar" placeholder="Repetir nueva contraseña">
+        <button type="button" class="btn-eye" onclick="togglePassword(this)">
+          <span class="eye-icon"><svg width="20" height="20" viewBox="0 0 20 20" fill="currentColor"><path d="M10 12a2 2 0 100-4 2 2 0 000 4z"/><path fill-rule="evenodd" d="M.458 10C1.732 5.943 5.522 3 10 3s8.268 2.943 9.542 7c-1.274 4.057-5.064 7-9.542 7S1.732 14.057.458 10zM14 10a4 4 0 11-8 0 4 4 0 018 0z" clip-rule="evenodd"/></svg></span>
+        </button>
+      </div>
     </div>
+    <div class="error-msg" id="pass-error" style="display:block;visibility:hidden;">Error</div>
+    <div id="pass-ok" style="display:none;color:#16a34a;font-size:0.88rem;margin-bottom:8px;">✅ Contraseña actualizada correctamente</div>
 
-    <div style="display:flex; gap:10px; flex-wrap:wrap;">
-      <button class="btn btn-primario" onclick="guardarEmailJS()">💾 Guardar Configuración</button>
-      <button class="btn btn-gris"     onclick="probarCorreo()">🧪 Enviar correo de prueba</button>
-    </div>
+    <button class="btn btn-primario" onclick="cambiarPassword()">🔑 Cambiar Contraseña</button>
 
-    <div style="margin-top:20px; background:#f8fafc; border-radius:8px; padding:14px;">
-      <p style="font-size:0.83rem; font-weight:700; color:#1a3a5c; margin-bottom:8px;">📋 Instrucciones paso a paso:</p>
-      <ol style="font-size:0.8rem; color:#374151; line-height:2; padding-left:18px;">
-        <li>Ir a <a href="https://www.emailjs.com" target="_blank" style="color:#2563a8;">emailjs.com</a> y crear cuenta gratuita</li>
-        <li>En <b>Email Services</b> → Add New Service → elegir Gmail u Outlook</li>
-        <li>En <b>Email Templates</b> → Create New Template</li>
-        <li>En el template usar estas variables: <code>{{to_email}}</code>, <code>{{subject}}</code>, <code>{{message}}</code></li>
-        <li>En <b>Account</b> → copiar el <b>Public Key</b></li>
-        <li>Pegar los 3 datos arriba y guardar</li>
-      </ol>
-    </div>
+    <p style="font-size:0.75rem;color:#9ca3af;margin-top:10px;">
+      Contraseña por defecto: <code>aptimehs2024</code>
+    </p>
   </div>
 
   <!-- ── Personal ── -->
   <div class="card">
     <div class="card-titulo"><span class="icono">👥</span> Gestión de Personal</div>
-    <p style="font-size:0.83rem; color:#6b7280; margin-bottom:14px;">
+    <p style="font-size:0.83rem;color:#6b7280;margin-bottom:14px;">
       Agregue, edite o desactive trabajadores de la lista maestra.
     </p>
-    <div style="display:flex; gap:10px; flex-wrap:wrap;">
+    <div style="display:flex;gap:10px;flex-wrap:wrap;">
       <button class="btn btn-primario" onclick="window.location.href='personal.html'">
         👥 Administrar Personal
       </button>
       <button class="btn btn-gris" onclick="exportarPersonal()">
-        📥 Exportar Lista
+        📥 Exportar Lista CSV
       </button>
     </div>
-    <p style="font-size:0.78rem; color:#9ca3af; margin-top:10px;" id="total-personal-txt"></p>
+    <p style="font-size:0.78rem;color:#9ca3af;margin-top:10px;" id="total-personal-txt"></p>
   </div>
 
   <!-- ── Acerca del sistema ── -->
   <div class="card">
     <div class="card-titulo"><span class="icono">ℹ️</span> Acerca del Sistema</div>
-    <div style="font-size:0.83rem; color:#374151; line-height:2;">
+    <div style="font-size:0.83rem;color:#374151;line-height:2;">
       <b>Sistema:</b> Registro de Asistencia a Charlas de 5 Min<br>
       <b>Empresa:</b> APTIM PERÚ S.A.C.<br>
       <b>Formato:</b> APTIMP-QA-FM-000030 Rev.8<br>
-      <b>Versión:</b> 1.0.0<br>
-      <b>Tecnología:</b> PWA — funciona en celular, tablet y PC sin instalación<br>
+      <b>Versión:</b> v54<br>
+      <b>Tecnología:</b> PWA — funciona en celular, tablet y PC<br>
     </div>
   </div>
 
@@ -110,75 +108,56 @@
 
 <div class="toast-container" id="toast-container"></div>
 
-<script src="js/database.js"></script>
+<script src="js/firestore.js"></script>
 <script src="js/app.js"></script>
-<script src="js/pdf.js"></script>
-<script src="js/email.js"></script>
 
 <script>
 document.addEventListener('DOMContentLoaded', async () => {
   await DB.inicializar();
-
-  // Mostrar config guardada
-  const cfg = Correo.obtenerConfig();
-  if (cfg.publicKey)  document.getElementById('ejs-public-key').value  = cfg.publicKey;
-  if (cfg.serviceId)  document.getElementById('ejs-service-id').value  = cfg.serviceId;
-  if (cfg.templateId) document.getElementById('ejs-template-id').value = cfg.templateId;
-
-  // Estado
-  const estadoEl = document.getElementById('estado-emailjs');
-  if (Correo.estaConfigurado()) {
-    estadoEl.style.background = '#f0fdf4';
-    estadoEl.style.color      = '#15803d';
-    estadoEl.textContent      = '✅ EmailJS configurado correctamente — el envío de correos está activo';
-  } else {
-    estadoEl.style.background = '#fffbeb';
-    estadoEl.style.color      = '#92400e';
-    estadoEl.textContent      = '⚠️ EmailJS no configurado — el PDF se descargará localmente hasta que configure el correo';
-  }
-
-  // Total personal
   const personal = await DB.personal.todos();
   document.getElementById('total-personal-txt').textContent =
-    `Lista maestra actual: ${personal.length} trabajador(es)`;
+    'Lista maestra actual: ' + personal.length + ' trabajador(es)';
 });
 
-function guardarEmailJS() {
-  const pk = document.getElementById('ejs-public-key').value.trim();
-  const si = document.getElementById('ejs-service-id').value.trim();
-  const ti = document.getElementById('ejs-template-id').value.trim();
-  if (!pk || !si || !ti) {
-    mostrarToast('Complete los 3 campos', 'aviso'); return;
-  }
-  Correo.guardarConfig(pk, si, ti);
-  mostrarToast('Configuración guardada. Recargue la página para aplicar.', 'exito');
-  setTimeout(() => location.reload(), 1500);
-}
+function cambiarPassword() {
+  const actual     = document.getElementById('pass-actual').value;
+  const nueva      = document.getElementById('pass-nueva').value;
+  const confirmar  = document.getElementById('pass-confirmar').value;
+  const errEl      = document.getElementById('pass-error');
+  const okEl       = document.getElementById('pass-ok');
 
-async function probarCorreo() {
-  const correo = prompt('Ingrese un correo para la prueba:');
-  if (!correo) return;
-  mostrarToast('Enviando correo de prueba...', 'info');
-  try {
-    const cfg = { tema: 'PRUEBA', fecha: fechaHoy(), sede: 'TEST', capacitador: 'SISTEMA', correos: [correo] };
-    const blob = await GenerarPDF.crear(cfg, []);
-    await Correo.enviar({
-      destinatarios: [correo],
-      asunto: 'Prueba — Sistema de Charlas APTIM',
-      cuerpo: 'Este es un correo de prueba del sistema.',
-      pdfBlob: blob,
-      nombreArchivo: 'prueba.pdf'
-    });
-    mostrarToast('¡Correo de prueba enviado!', 'exito');
-  } catch(e) {
-    mostrarToast(e.message, 'error', 6000);
+  errEl.style.visibility = 'hidden';
+  okEl.style.display = 'none';
+
+  if (!actual || !nueva || !confirmar) {
+    errEl.textContent = 'Complete todos los campos.';
+    errEl.style.visibility = 'visible'; return;
   }
+  if (nueva.length < 6) {
+    errEl.textContent = 'La nueva contraseña debe tener al menos 6 caracteres.';
+    errEl.style.visibility = 'visible'; return;
+  }
+  if (nueva !== confirmar) {
+    errEl.textContent = 'Las contraseñas nuevas no coinciden.';
+    errEl.style.visibility = 'visible'; return;
+  }
+  DB.ehs.cambiarPass(actual, nueva).then(ok => {
+    if (!ok) {
+      errEl.textContent = 'La contraseña actual es incorrecta.';
+      errEl.style.visibility = 'visible'; return;
+    }
+    document.getElementById('pass-actual').value    = '';
+    document.getElementById('pass-nueva').value     = '';
+    document.getElementById('pass-confirmar').value = '';
+    okEl.style.display = 'block';
+    mostrarToast('Contraseña actualizada correctamente', 'exito');
+  });
 }
 
 async function exportarPersonal() {
   const lista = await DB.personal.todos();
   const csv = ['Item,DNI,Apellidos y Nombres,Empresa/Area,Cargo']
-    .concat(lista.map(p => `${p.item},"${p.dni}","${p.nombre}","${p.empresa}","${p.cargo}"`))
+    .concat(lista.map((p,i) => (i+1) + ',"' + p.dni + '","' + p.nombre + '","' + (p.empresa||'') + '","' + (p.cargo||'') + '"'))
     .join('\n');
   const blob = new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8;' });
   const url  = URL.createObjectURL(blob);
@@ -189,14 +168,27 @@ async function exportarPersonal() {
 }
 </script>
 
-
 <script>
 if ('serviceWorker' in navigator) {
-  window.addEventListener('load', () => {
-    navigator.serviceWorker.register('./service-worker.js')
-      .catch(err => console.warn('SW error:', err));
-  });
+  navigator.serviceWorker.register('./service-worker.js').catch(() => {});
 }
 </script>
+
+<script>
+function togglePassword(btn) {
+  const wrapper = btn.closest('.password-wrapper');
+  const input = wrapper.querySelector('input');
+  const isHidden = input.type === 'password';
+  input.type = isHidden ? 'text' : 'password';
+  btn.querySelector('.eye-icon').innerHTML = isHidden
+    ? '<svg width="20" height="20" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M3.707 2.293a1 1 0 00-1.414 1.414l14 14a1 1 0 001.414-1.414l-1.473-1.473A10.014 10.014 0 0019.542 10C18.268 5.943 14.478 3 10 3a9.958 9.958 0 00-4.512 1.074l-1.78-1.781zm4.261 4.26l1.514 1.515a2.003 2.003 0 012.45 2.45l1.514 1.514a4 4 0 00-5.478-5.478z" clip-rule="evenodd"/><path d="M12.454 16.697L9.75 13.992a4 4 0 01-3.742-3.741L2.335 6.578A9.98 9.98 0 00.458 10c1.274 4.057 5.064 7 9.542 7 .847 0 1.669-.105 2.454-.303z"/></svg>'
+    : '<svg width="20" height="20" viewBox="0 0 20 20" fill="currentColor"><path d="M10 12a2 2 0 100-4 2 2 0 000 4z"/><path fill-rule="evenodd" d="M.458 10C1.732 5.943 5.522 3 10 3s8.268 2.943 9.542 7c-1.274 4.057-5.064 7-9.542 7S1.732 14.057.458 10zM14 10a4 4 0 11-8 0 4 4 0 018 0z" clip-rule="evenodd"/></svg>';
+}
+</script>
+
+<footer class="app-footer">
+  Creado por <strong>AR Tecnology</strong> · Industrial engineering software
+</footer>
+
 </body>
 </html>

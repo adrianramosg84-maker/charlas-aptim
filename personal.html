@@ -1,0 +1,305 @@
+﻿<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="mobile-web-app-capable" content="yes">
+  <title>Personal — APTIM PERÚ</title>
+  <link rel="stylesheet" href="css/styles.css">
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#1a3a5c">
+  <link rel="apple-touch-icon" href="assets/icon-192.png">
+</head>
+<body>
+
+<header class="header">
+  <div class="header-logo">
+    <img src="assets/logo.png" alt="APTIM" style="height:34px;width:auto;">
+  </div>
+  <div class="header-texto">
+    <h1>Gestión de Personal</h1>
+    <p>Lista Maestra — sincronizada en todos los dispositivos</p>
+  </div>
+  <nav class="header-nav">
+    <a href="index.html" class="btn-nav">Inicio</a>
+    <a href="historial.html"     class="btn-nav">Historial</a>
+    <a href="personal.html"      class="btn-nav activo">Personal</a>
+    <a href="configuracion.html" class="btn-nav">Config</a>
+  </nav>
+</header>
+
+<div class="contenedor-ancho">
+
+  <div style="display:flex;align-items:center;gap:12px;margin:16px 0 12px;flex-wrap:wrap;">
+    <div>
+      <h2 style="font-size:1.05rem;font-weight:700;color:#1a3a5c;">👥 Lista Maestra</h2>
+      <p style="font-size:0.78rem;color:#6b7280;" id="total-txt">Cargando desde Firestore...</p>
+    </div>
+    <div style="margin-left:auto;display:flex;gap:8px;flex-wrap:wrap;">
+      <button class="btn btn-verde btn-chico" onclick="abrirModalNuevo()">+ Agregar</button>
+      <button class="btn btn-gris btn-chico"  onclick="exportarCSV()">📥 Exportar CSV</button>
+    </div>
+  </div>
+
+  <!-- Buscador -->
+  <div class="card" style="padding:12px 16px;margin-bottom:12px;">
+    <div style="display:flex;gap:10px;align-items:center;">
+      <input type="text" id="buscador"
+             placeholder="🔍 Buscar por nombre, DNI o cargo..."
+             oninput="filtrar(this.value)"
+             style="flex:1;padding:10px 14px;border:1.5px solid #d1d5db;border-radius:8px;font-size:0.9rem;">
+      <button class="btn btn-gris btn-chico" onclick="limpiarBusqueda()">✕</button>
+    </div>
+  </div>
+
+  <!-- Tabla -->
+  <div class="card" style="padding:0;overflow:hidden;">
+    <div style="overflow-x:auto;max-height:calc(100vh - 280px);overflow-y:auto;">
+      <table class="tabla-registro" id="tabla-personal">
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Apellidos y Nombres</th>
+            <th>DNI</th>
+            <th>Empresa / Área</th>
+            <th>Cargo</th>
+            <th style="text-align:center;">Acciones</th>
+          </tr>
+        </thead>
+        <tbody id="tbody-personal">
+          <tr><td colspan="6" style="text-align:center;padding:30px;color:#9ca3af;">
+            <div class="spinner oscuro" style="margin:0 auto 8px;"></div>
+            Cargando desde Firestore...
+          </td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+</div>
+
+<!-- MODAL AGREGAR/EDITAR -->
+<div class="modal-fondo" id="modal-personal">
+  <div class="modal">
+    <div class="modal-titulo" id="modal-titulo-personal">➕ Agregar Trabajador</div>
+    <div class="form-grupo">
+      <label>Apellidos y Nombres <span class="req">*</span></label>
+      <input type="text" id="p-nombre" placeholder="APELLIDOS Y NOMBRES" style="text-transform:uppercase;">
+      <div class="error-msg" id="p-nombre-err">El nombre es obligatorio.</div>
+    </div>
+    <div class="form-grupo">
+      <label>DNI <span class="req">*</span></label>
+      <input type="text" id="p-dni" placeholder="Número de DNI" maxlength="12" inputmode="numeric">
+      <div class="error-msg" id="p-dni-err">El DNI es obligatorio.</div>
+    </div>
+    <div class="form-grupo">
+      <label>Empresa / Área</label>
+      <input type="text" id="p-empresa" value="APTIM / SS.GG">
+    </div>
+    <div class="form-grupo">
+      <label>Cargo <span class="req">*</span></label>
+      <input type="text" id="p-cargo" placeholder="Cargo del trabajador">
+      <div class="error-msg" id="p-cargo-err">El cargo es obligatorio.</div>
+    </div>
+    <div class="modal-botones">
+      <button class="btn btn-gris"  onclick="cerrarModal()">Cancelar</button>
+      <button class="btn btn-verde" onclick="guardarPersonal()">💾 Guardar</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL CONFIRMAR ELIMINAR -->
+<div class="modal-fondo" id="modal-eliminar">
+  <div class="modal">
+    <div class="modal-titulo">🗑 Eliminar Trabajador</div>
+    <p style="font-size:0.9rem;color:#374151;margin-bottom:8px;">¿Confirma eliminar a:</p>
+    <div id="eliminar-nombre"
+         style="background:#fef2f2;border-radius:8px;padding:12px;font-weight:700;color:#dc2626;margin-bottom:8px;"></div>
+    <p style="font-size:0.82rem;color:#6b7280;">
+      El trabajador no podrá registrar asistencia. Los registros anteriores se conservan.
+    </p>
+    <div class="modal-botones">
+      <button class="btn btn-gris" onclick="cerrarModalEliminar()">Cancelar</button>
+      <button class="btn btn-rojo" onclick="confirmarEliminar()">🗑 Eliminar</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast-container" id="toast-container"></div>
+
+<script src="js/firestore.js"></script>
+<script src="js/app.js"></script>
+<script>
+let todosPersonal = [];
+let filtrados     = [];
+let modoEdicion   = false;
+let dniEditando   = null;
+let dniEliminar   = null;
+
+document.addEventListener('DOMContentLoaded', async () => {
+  await DB.inicializar();
+  await cargarPersonal();
+});
+
+async function cargarPersonal() {
+  todosPersonal = await DB.personal.todos();
+  todosPersonal.sort((a,b) => a.nombre.localeCompare(b.nombre));
+  filtrados = [...todosPersonal];
+  renderizar();
+  document.getElementById('total-txt').textContent =
+    todosPersonal.length + ' trabajador(es) — sincronizado con Firestore ✅';
+}
+
+function filtrar(texto) {
+  const t = texto.toLowerCase().trim();
+  filtrados = !t ? [...todosPersonal] : todosPersonal.filter(p =>
+    p.nombre.toLowerCase().includes(t) ||
+    String(p.dni).includes(t) ||
+    (p.cargo||'').toLowerCase().includes(t) ||
+    (p.empresa||'').toLowerCase().includes(t)
+  );
+  renderizar();
+}
+
+function limpiarBusqueda() {
+  document.getElementById('buscador').value = '';
+  filtrar('');
+}
+
+function renderizar() {
+  const tbody = document.getElementById('tbody-personal');
+  if (!filtrados.length) {
+    tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;padding:30px;color:#9ca3af;">No se encontraron trabajadores</td></tr>';
+    return;
+  }
+  tbody.innerHTML = filtrados.map((p,i) => `
+    <tr>
+      <td style="font-weight:700;color:#1a3a5c;font-size:0.8rem;">${i+1}</td>
+      <td style="font-size:0.82rem;font-weight:600;">${p.nombre}</td>
+      <td style="font-size:0.82rem;">${p.dni}</td>
+      <td style="font-size:0.78rem;color:#6b7280;">${p.empresa||'—'}</td>
+      <td style="font-size:0.78rem;">${p.cargo||'—'}</td>
+      <td style="text-align:center;">
+        <div style="display:flex;gap:6px;justify-content:center;">
+          <button class="btn btn-gris btn-chico" onclick="abrirModalEditar('${p.dni}')" title="Editar">✏️</button>
+          <button class="btn btn-rojo btn-chico" onclick="abrirModalEliminar('${p.dni}')" title="Eliminar">🗑</button>
+        </div>
+      </td>
+    </tr>`).join('');
+}
+
+function abrirModalNuevo() {
+  modoEdicion = false; dniEditando = null;
+  document.getElementById('modal-titulo-personal').textContent = '➕ Agregar Trabajador';
+  document.getElementById('p-nombre').value  = '';
+  document.getElementById('p-dni').value     = '';
+  document.getElementById('p-empresa').value = 'APTIM / SS.GG';
+  document.getElementById('p-cargo').value   = '';
+  limpiarErrores();
+  document.getElementById('modal-personal').classList.add('visible');
+  setTimeout(() => document.getElementById('p-nombre').focus(), 200);
+}
+
+function abrirModalEditar(dni) {
+  const p = todosPersonal.find(x => String(x.dni) === String(dni));
+  if (!p) return;
+  modoEdicion = true; dniEditando = String(dni);
+  document.getElementById('modal-titulo-personal').textContent = '✏️ Editar Trabajador';
+  document.getElementById('p-nombre').value  = p.nombre  || '';
+  document.getElementById('p-dni').value     = p.dni     || '';
+  document.getElementById('p-empresa').value = p.empresa || 'APTIM / SS.GG';
+  document.getElementById('p-cargo').value   = p.cargo   || '';
+  limpiarErrores();
+  document.getElementById('modal-personal').classList.add('visible');
+}
+
+function cerrarModal() {
+  document.getElementById('modal-personal').classList.remove('visible');
+}
+
+function limpiarErrores() {
+  ['p-nombre-err','p-dni-err','p-cargo-err'].forEach(id =>
+    document.getElementById(id).classList.remove('visible'));
+  ['p-nombre','p-dni','p-cargo'].forEach(id =>
+    document.getElementById(id).classList.remove('error'));
+}
+
+async function guardarPersonal() {
+  limpiarErrores();
+  let ok = true;
+  const nombre  = document.getElementById('p-nombre').value.trim().toUpperCase();
+  const dni     = document.getElementById('p-dni').value.trim();
+  const empresa = document.getElementById('p-empresa').value.trim() || 'APTIM / SS.GG';
+  const cargo   = document.getElementById('p-cargo').value.trim();
+
+  if (!nombre) { document.getElementById('p-nombre').classList.add('error'); document.getElementById('p-nombre-err').classList.add('visible'); ok=false; }
+  if (!dni)    { document.getElementById('p-dni').classList.add('error');    document.getElementById('p-dni-err').classList.add('visible');    ok=false; }
+  if (!cargo)  { document.getElementById('p-cargo').classList.add('error');  document.getElementById('p-cargo-err').classList.add('visible');  ok=false; }
+
+  if (!ok) return;
+
+  // Verificar duplicado DNI
+  if (!modoEdicion || String(dni) !== dniEditando) {
+    const existe = await DB.personal.buscarDNI(dni);
+    if (existe) {
+      document.getElementById('p-dni').classList.add('error');
+      document.getElementById('p-dni-err').textContent = 'Este DNI ya está registrado.';
+      document.getElementById('p-dni-err').classList.add('visible');
+      return;
+    }
+  }
+
+  mostrarToast('Guardando...', 'info', 1500);
+  await DB.personal.agregar({ dni: String(dni), nombre, empresa, cargo });
+  cerrarModal();
+  await cargarPersonal();
+  mostrarToast(modoEdicion ? '✅ Trabajador actualizado' : '✅ Trabajador agregado', 'exito');
+}
+
+function abrirModalEliminar(dni) {
+  const p = todosPersonal.find(x => String(x.dni) === String(dni));
+  if (!p) return;
+  dniEliminar = String(dni);
+  document.getElementById('eliminar-nombre').textContent = p.nombre + ' — DNI: ' + p.dni;
+  document.getElementById('modal-eliminar').classList.add('visible');
+}
+
+function cerrarModalEliminar() {
+  document.getElementById('modal-eliminar').classList.remove('visible');
+  dniEliminar = null;
+}
+
+async function confirmarEliminar() {
+  if (!dniEliminar) return;
+  mostrarToast('Eliminando...', 'info', 1500);
+  await DB.personal.eliminar(dniEliminar);
+  cerrarModalEliminar();
+  await cargarPersonal();
+  mostrarToast('✅ Trabajador eliminado de la lista', 'exito');
+}
+
+async function exportarCSV() {
+  const lista = await DB.personal.todos();
+  const csv = ['Item,DNI,Apellidos y Nombres,Empresa/Area,Cargo']
+    .concat(lista.map((p,i) => (i+1)+',"'+p.dni+'","'+p.nombre+'","'+(p.empresa||'')+'","'+(p.cargo||'')+'"'))
+    .join('\n');
+  const blob = new Blob(['\uFEFF'+csv], {type:'text/csv;charset=utf-8;'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob); a.download = 'personal_aptim.csv';
+  a.click(); URL.revokeObjectURL(a.href);
+  mostrarToast('Lista exportada como CSV', 'exito');
+}
+</script>
+
+<script>
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('./service-worker.js').catch(()=>{});
+}
+</script>
+
+<footer class="app-footer">
+  Creado por <strong>AR Tecnology</strong> · Industrial engineering software
+</footer>
+
+</body>
+</html>

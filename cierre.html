@@ -1,0 +1,442 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <title>Datos de la Charla — APTIM PERÚ</title>
+  <link rel="stylesheet" href="css/styles.css">
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#1a3a5c">
+  <link rel="apple-touch-icon" href="assets/icon-192.png">
+</head>
+<body>
+
+<!-- ENCABEZADO -->
+<header class="header">
+  <div class="header-logo">
+    <img src="assets/logo.png" alt="APTIM" style="height:34px;width:auto;">
+  </div>
+  <div class="header-texto">
+    <h1>Datos de la Charla</h1>
+    <p id="header-sub">APTIM PERÚ — Completar y generar PDF</p>
+  </div>
+  <nav class="header-nav">
+    <a href="index.html" class="btn-nav">Inicio</a>
+  </nav>
+</header>
+
+<div class="contenedor">
+
+  <!-- Resumen de asistentes -->
+  <div class="card" style="margin-top:16px;background:linear-gradient(135deg,#f0fdf4,#dcfce7);border:1.5px solid #86efac;">
+    <div style="display:flex;align-items:center;gap:14px;">
+      <div style="font-size:2.5rem;">✅</div>
+      <div>
+        <div style="font-size:1.1rem;font-weight:800;color:#15803d;" id="resumen-total">0 asistentes registrados</div>
+        <div style="font-size:0.82rem;color:#6b7280;margin-top:2px;" id="resumen-paginas">1 página del formato</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Datos del entrenamiento -->
+  <div class="card" style="margin-top:12px;">
+    <div class="card-titulo"><span class="icono">📅</span> Datos del Entrenamiento</div>
+
+    <div class="form-grupo">
+      <label for="fecha">Fecha</label>
+      <input type="date" id="fecha">
+    </div>
+
+    <div class="form-grupo">
+      <label for="sede">Sitio / Sede</label>
+      <input type="text" id="sede" value="PFLGN - PISCO" placeholder="Sede">
+    </div>
+
+    <div class="form-grupo">
+      <label for="horas">N° de Horas / Duración</label>
+      <input type="text" id="horas" placeholder="Ej: 5 min, 30 min, 1 hr">
+    </div>
+
+    <div class="form-grupo">
+      <label>Tipo de Actividad</label>
+      <div class="checkgroup" id="tipo-actividad">
+        <div class="check-item" data-valor="Inducción">Inducción</div>
+        <div class="check-item" data-valor="Capacitación">Capacitación</div>
+        <div class="check-item" data-valor="Entrenamiento">Entrenamiento</div>
+        <div class="check-item" data-valor="Simulacro de Emergencia">Simulacro de Emergencia</div>
+        <div class="check-item" data-valor="Otros">Otros</div>
+      </div>
+      <div id="otros-wrap" style="display:none;margin-top:8px;">
+        <input type="text" id="otros-texto"
+               placeholder="Especifique (Ej: Charla de 5 min)"
+               style="width:100%;padding:10px 12px;border:1.5px solid #d1d5db;border-radius:8px;font-size:0.95rem;">
+      </div>
+    </div>
+
+    <div class="form-grupo">
+      <label for="tema">Tema de la Charla <span class="req">*</span></label>
+      <input type="text" id="tema" placeholder="Escriba el tema de la charla" autocomplete="off">
+      <div class="error-msg" id="tema-error">El tema es obligatorio.</div>
+    </div>
+  </div>
+
+  <!-- Capacitador -->
+  <div class="card" style="margin-top:12px;">
+    <div class="card-titulo"><span class="icono">👤</span> Capacitador del Día</div>
+
+    <div class="form-grupo">
+      <label for="capacitador">Nombre del Capacitador <span class="req">*</span></label>
+      <input type="text" id="capacitador" placeholder="Apellidos y Nombres" autocomplete="off">
+      <div class="error-msg" id="cap-error">El nombre del capacitador es obligatorio.</div>
+    </div>
+
+    <div class="form-grupo" id="firma-cap-wrap">
+      <label>Firma del Capacitador
+        <span id="firma-cap-label" style="font-weight:400;color:#6b7280;font-size:0.78rem;">(firma con el dedo)</span>
+      </label>
+      <div class="firma-wrap" id="firma-cap-area">
+        <canvas id="canvas-capacitador" height="120"></canvas>
+        <div class="firma-placeholder">
+          <span class="icono-firma">✍️</span>
+          <span>Firme aquí con el dedo</span>
+        </div>
+      </div>
+      <button class="btn-limpiar-firma" onclick="limpiarFirmaCap()">🗑 Limpiar</button>
+      <div class="error-msg" id="firma-cap-error">La firma es obligatoria.</div>
+    </div>
+  </div>
+
+  <!-- Botones -->
+  <div style="display:flex;gap:10px;margin-top:16px;flex-wrap:wrap;">
+    <button class="btn btn-gris" onclick="window.location.href='registro.html'" style="padding:16px 20px;">
+      ← Volver
+    </button>
+    <button class="btn btn-verde btn-grande" style="flex:1;" onclick="generarPDF()">
+      📄 GENERAR PDF Y FINALIZAR
+    </button>
+  </div>
+
+</div><!-- /contenedor -->
+
+<!-- OVERLAY CARGA -->
+<div class="modal-fondo" id="overlay-carga" style="background:rgba(0,0,0,0.7);display:none;">
+  <div style="text-align:center;color:#fff;">
+    <div class="spinner" style="margin:0 auto 16px;width:48px;height:48px;border-width:5px;"></div>
+    <div id="texto-carga" style="font-size:1rem;font-weight:600;">Generando PDF...</div>
+    <div id="subtexto-carga" style="font-size:0.82rem;opacity:0.8;margin-top:6px;"></div>
+  </div>
+</div>
+
+<!-- MODAL NUEVA CHARLA CON MISMA LISTA -->
+<div id="modal-nueva-charla" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.65);z-index:999;align-items:center;justify-content:center;padding:16px;">
+  <div style="background:#fff;border-radius:14px;padding:24px;max-width:380px;width:100%;box-shadow:0 8px 32px rgba(0,0,0,0.3);">
+    <div style="font-size:2rem;text-align:center;margin-bottom:10px;">✅</div>
+    <h3 style="font-size:1rem;font-weight:700;color:#1a3a5c;text-align:center;margin-bottom:6px;">PDF generado correctamente</h3>
+    <p style="font-size:0.85rem;color:#6b7280;text-align:center;margin-bottom:20px;">
+      ¿Desea registrar otra charla con los <strong>mismos asistentes</strong>?
+    </p>
+    <div style="display:flex;flex-direction:column;gap:10px;">
+      <button onclick="nuevaCharlaConMismaLista()" style="background:#2563a8;color:#fff;border:none;border-radius:8px;padding:14px;font-size:0.95rem;font-weight:700;cursor:pointer;">
+        📋 Sí, nueva charla mismo grupo
+      </button>
+      <button onclick="irAlHistorial()" style="background:#f3f4f6;color:#374151;border:1px solid #d1d5db;border-radius:8px;padding:14px;font-size:0.95rem;font-weight:600;cursor:pointer;">
+        📂 No, ir al historial
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast-container" id="toast-container"></div>
+
+<!-- SCRIPTS -->
+<script src="js/firestore.js"></script>
+<script src="js/app.js"></script>
+<script src="js/firma.js"></script>
+<script src="js/pdf.js"></script>
+
+<script>
+let charlaId    = null;
+let asistentes  = [];
+let firmaCapDataURL = null;
+
+// ── Inicialización ──
+document.addEventListener('DOMContentLoaded', async () => {
+  // Fecha de hoy
+  const hoy  = new Date();
+  const yyyy = hoy.getFullYear();
+  const mm   = String(hoy.getMonth()+1).padStart(2,'0');
+  const dd   = String(hoy.getDate()).padStart(2,'0');
+  document.getElementById('fecha').value = yyyy + '-' + mm + '-' + dd;
+
+  // Sede
+  if (!document.getElementById('sede').value) {
+    document.getElementById('sede').value = 'PFLGN - PISCO';
+  }
+
+  // Cargar asistentes desde Firestore
+  charlaId = sessionStorage.getItem('charla_id_activa');
+  if (!charlaId) {
+    mostrarToast('No hay registro activo. Volviendo...', 'aviso');
+    setTimeout(() => window.location.href = 'registro.html', 1500);
+    return;
+  }
+
+  try {
+    await DB.inicializar();
+    asistentes = await DB.asistencias.porCharla(String(charlaId));
+  } catch(e) {
+    asistentes = [];
+  }
+
+  // Resumen
+  const total = asistentes.length;
+  const pags  = calcularPaginas(total);
+  document.getElementById('resumen-total').textContent   = total + ' asistente' + (total !== 1 ? 's' : '') + ' registrado' + (total !== 1 ? 's' : '');
+  document.getElementById('resumen-paginas').textContent = pags + ' página' + (pags !== 1 ? 's' : '') + ' del formato';
+
+  // Checkboxes
+  document.querySelectorAll('#tipo-actividad .check-item').forEach(item => {
+    item.addEventListener('click', () => {
+      item.classList.toggle('marcado');
+      const esOtros = item.getAttribute('data-valor') === 'Otros';
+      if (esOtros) {
+        const marcado = item.classList.contains('marcado');
+        document.getElementById('otros-wrap').style.display = marcado ? 'block' : 'none';
+        if (marcado) setTimeout(() => document.getElementById('otros-texto').focus(), 100);
+      }
+    });
+  });
+
+  // Firma capacitador
+  firmaCapDataURL = '__timestamp__'; // default
+  Firma.init('canvas-capacitador', {
+    altura: 120,
+    onFirma: (url) => {
+      firmaCapDataURL = url;
+      document.getElementById('firma-cap-area').classList.add('tiene-firma');
+      document.getElementById('firma-cap-error').classList.remove('visible');
+    },
+    onLimpiar: () => {
+      firmaCapDataURL = '__timestamp__';
+      document.getElementById('firma-cap-area').classList.remove('tiene-firma');
+    }
+  });
+});
+
+function limpiarFirmaCap() {
+  Firma.limpiar('canvas-capacitador');
+  firmaCapDataURL = '__timestamp__';
+  document.getElementById('firma-cap-area').classList.remove('tiene-firma');
+}
+
+function calcularPaginas(total) {
+  return Math.ceil(total / 20) || 1;
+}
+
+// ── Generar PDF ──
+async function generarPDF() {
+  // Validar
+  let ok = true;
+  const tema = document.getElementById('tema').value.trim();
+  const cap  = document.getElementById('capacitador').value.trim();
+
+  if (!tema) {
+    document.getElementById('tema').classList.add('error');
+    document.getElementById('tema-error').classList.add('visible');
+    ok = false;
+  } else {
+    document.getElementById('tema').classList.remove('error');
+    document.getElementById('tema-error').classList.remove('visible');
+  }
+
+  if (!cap) {
+    document.getElementById('capacitador').classList.add('error');
+    document.getElementById('cap-error').classList.add('visible');
+    ok = false;
+  } else {
+    document.getElementById('capacitador').classList.remove('error');
+    document.getElementById('cap-error').classList.remove('visible');
+  }
+
+  if (!ok) {
+    mostrarToast('Complete los campos obligatorios', 'error', 3000);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+    return;
+  }
+
+  // Validar firma del capacitador (solo si no es timestamp)
+  if (!firmaCapDataURL || firmaCapDataURL === '__timestamp__') {
+    document.getElementById('firma-cap-error').classList.add('visible');
+    document.getElementById('firma-cap-area').scrollIntoView({ behavior: 'smooth', block: 'center' });
+    mostrarToast('La firma del capacitador es obligatoria', 'error', 3000);
+    return;
+  }
+  document.getElementById('firma-cap-error').classList.remove('visible');
+
+  // Armar tipos de actividad
+  const tipos = [];
+  document.querySelectorAll('#tipo-actividad .check-item.marcado').forEach(el => {
+    const val = el.getAttribute('data-valor');
+    if (val === 'Otros') {
+      const txt = document.getElementById('otros-texto').value.trim();
+      tipos.push(txt || 'Otros');
+    } else {
+      tipos.push(val);
+    }
+  });
+
+  // Config de la charla
+  const metodo = sessionStorage.getItem('registro_metodo') || 'timestamp';
+  const config = {
+    fecha:            document.getElementById('fecha').value,
+    sede:             document.getElementById('sede').value.trim() || 'PFLGN - PISCO',
+    horas:            document.getElementById('horas').value.trim(),
+    tiposActividad:   tipos,
+    tema:             tema,
+    capacitador:      cap,
+    firmaCapacitador: firmaCapDataURL,
+    metodo:           metodo
+  };
+
+  // Mostrar overlay
+  const overlay = document.getElementById('overlay-carga');
+  overlay.style.display = 'flex';
+  document.getElementById('texto-carga').textContent    = 'Generando PDF...';
+  document.getElementById('subtexto-carga').textContent = 'Espere un momento...';
+
+  try {
+    // Marcar charla como cerrada en Firestore
+    await DB.charlas.actualizar({
+      ...config,
+      id:              String(charlaId),
+      estado:          'cerrada',
+      totalAsistentes: asistentes.length,
+      fechaCierre:     new Date().toISOString()
+    });
+
+    // Recargar asistentes finales
+    let listaPDF = [];
+    try {
+      listaPDF = await DB.asistencias.porCharla(String(charlaId));
+    } catch(e) {
+      listaPDF = asistentes;
+    }
+    if (!listaPDF.length) listaPDF = asistentes;
+
+    // Generar y descargar PDF
+    const pdfBlob  = await GenerarPDF.crear(config, listaPDF);
+    const nombrePDF = 'Charla_' + (config.sede||'SEDE').replace(/[^a-zA-Z0-9]/g,'_').substring(0,10) +
+                      '_' + (config.fecha||'').replace(/-/g,'') + '.pdf';
+    GenerarPDF.descargar(pdfBlob, nombrePDF);
+
+    overlay.style.display = 'none';
+    mostrarToast('✅ PDF descargado correctamente', 'exito', 4000);
+
+    // Limpiar sessionStorage de esta charla
+    sessionStorage.removeItem('charla_id_activa');
+    sessionStorage.removeItem('registro_metodo');
+
+    // Guardar el ID de la charla cerrada para poder copiar su lista
+    window._charlaCerradaId = charlaId;
+    sessionStorage.setItem('charla_anterior_id', String(charlaId));
+
+    // Mostrar modal de opción
+    setTimeout(() => mostrarModalNuevaCharla(), 500);
+
+  } catch(err) {
+    overlay.style.display = 'none';
+    console.error('Error generando PDF:', err);
+    mostrarToast('❌ Error: ' + err.message, 'error', 6000);
+  }
+}
+
+function mostrarModalNuevaCharla() {
+  document.getElementById('modal-nueva-charla').style.display = 'flex';
+}
+
+async function nuevaCharlaConMismaLista() {
+  document.getElementById('modal-nueva-charla').style.display = 'none';
+  mostrarToast('Preparando nueva charla...', 'info', 2000);
+
+  try {
+    // Obtener la lista de asistentes de la charla que acabamos de cerrar
+    const charlaAnteriorId = window._charlaCerradaId || sessionStorage.getItem('charla_anterior_id');
+    if (!charlaAnteriorId) {
+      mostrarToast('Error: no se encontró la charla anterior', 'error'); 
+      window.location.href = 'historial.html';
+      return;
+    }
+
+    // Cargar asistentes de la charla anterior directamente de Firestore
+    const asistentesAnteriores = await DB.asistencias.porCharla(String(charlaAnteriorId));
+    if (!asistentesAnteriores.length) {
+      mostrarToast('No hay asistentes para copiar', 'aviso');
+      window.location.href = 'registro.html';
+      return;
+    }
+
+    // Crear nueva charla con ID único en Firestore
+    const nuevaCharlaId = await DB.charlas.guardar({
+      estado:          'abierta',
+      totalAsistentes: asistentesAnteriores.length,
+      inicio:          new Date().toISOString()
+    });
+
+    // Copiar asistentes a la nueva charla
+    for (let i = 0; i < asistentesAnteriores.length; i++) {
+      const a = asistentesAnteriores[i];
+      await DB.asistencias.registrar({
+        charlaId:     String(nuevaCharlaId),
+        dni:          a.dni,
+        nombre:       a.nombre,
+        empresa:      a.empresa || 'APTIM / SS.GG',
+        cargo:        a.cargo || '',
+        horaRegistro: new Date().toISOString(),
+        firma:        '__timestamp__',
+        orden:        i + 1
+      });
+    }
+
+    // Guardar ID de nueva charla y redirigir
+    sessionStorage.setItem('charla_id_activa', String(nuevaCharlaId));
+    sessionStorage.removeItem('registro_metodo');
+    window.location.href = 'cierre.html';
+
+  } catch(err) {
+    console.error('Error nueva charla:', err);
+    mostrarToast('❌ Error: ' + err.message, 'error', 5000);
+    setTimeout(() => window.location.href = 'historial.html', 3000);
+  }
+}
+
+function irAlHistorial() {
+  document.getElementById('modal-nueva-charla').style.display = 'none';
+  window.location.href = 'historial.html';
+}
+
+function mostrarToast(msg, tipo, dur) {
+  const ic = { exito:'✅', error:'❌', aviso:'⚠️', info:'ℹ️' };
+  const c  = document.getElementById('toast-container');
+  const el = document.createElement('div');
+  el.className = 'toast ' + (tipo||'info');
+  el.innerHTML = '<span class="toast-icono">' + (ic[tipo]||'ℹ️') + '</span><span>' + msg + '</span>';
+  c.appendChild(el);
+  setTimeout(() => el.remove(), dur || 3500);
+}
+</script>
+
+<script>
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('./service-worker.js').catch(() => {});
+}
+</script>
+
+<footer class="app-footer">
+  Creado por <strong>AR Tecnology</strong> · Industrial engineering software
+</footer>
+
+</body>
+</html>

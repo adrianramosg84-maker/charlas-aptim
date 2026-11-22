@@ -1,148 +1,127 @@
 /**
- * email.js
- * Envío de correo con PDF adjunto usando EmailJS
- * APTIM PERÚ S.A.C.
- *
- * CONFIGURACIÓN REQUERIDA (primera vez):
- * 1. Crear cuenta gratuita en https://www.emailjs.com
- * 2. Crear un "Email Service" (Gmail, Outlook, etc.)
- * 3. Crear un "Email Template" con las variables:
- *    - {{to_email}}       → destinatario
- *    - {{subject}}        → asunto
- *    - {{message}}        → cuerpo HTML
- *    - {{from_name}}      → nombre remitente
- *    - {{attachment}}     → adjunto (PDF en base64)
- * 4. Ingresar los IDs en la sección CONFIGURACIÓN abajo
+ * email.js v4 — EmailJS con diagnostico
+ * APTIM PERU S.A.C.
  */
 
 const Correo = (() => {
 
-  // ─────────────────────────────────────────────
-  //  CONFIGURACIÓN EMAILJS
-  //  Completar con los datos de su cuenta
-  // ─────────────────────────────────────────────
-  const CONFIG = {
-    publicKey:   localStorage.getItem('ejs_public_key')   || 'TU_PUBLIC_KEY_AQUI',
-    serviceId:   localStorage.getItem('ejs_service_id')   || 'TU_SERVICE_ID_AQUI',
-    templateId:  localStorage.getItem('ejs_template_id')  || 'TU_TEMPLATE_ID_AQUI',
-    fromName:    'APTIM PERÚ - Sistema de Charlas',
+  const DEFAULTS = {
+    publicKey:  '0MHm8VYyEgKDhmzGZ',
+    serviceId:  'service_6s0d2tk',
+    templateId: 'template_dsxse6z'
   };
 
-  let emailJSCargado = false;
+  function getCfg() {
+    return {
+      publicKey:  localStorage.getItem('ejs_pk')  || DEFAULTS.publicKey,
+      serviceId:  localStorage.getItem('ejs_si')  || DEFAULTS.serviceId,
+      templateId: localStorage.getItem('ejs_ti')  || DEFAULTS.templateId,
+    };
+  }
 
-  // ─────────────────────────────────────────────
-  //  Cargar EmailJS desde CDN
-  // ─────────────────────────────────────────────
+  function configurado() {
+    const c = getCfg();
+    return !!(c.publicKey && c.serviceId && c.templateId);
+  }
+
   function cargarEmailJS() {
     return new Promise((resolve, reject) => {
-      if (window.emailjs) { resolve(); return; }
-      const script = document.createElement('script');
-      script.src = 'https://cdn.jsdelivr.net/npm/@emailjs/browser@3/dist/email.min.js';
-      script.onload = () => {
-        emailjs.init(CONFIG.publicKey);
-        emailJSCargado = true;
+      if (window.emailjs) {
+        const c = getCfg();
+        emailjs.init(c.publicKey);
+        resolve();
+        return;
+      }
+      const s = document.createElement('script');
+      s.src = 'https://cdn.jsdelivr.net/npm/@emailjs/browser@3/dist/email.min.js';
+      s.onload = () => {
+        const c = getCfg();
+        emailjs.init(c.publicKey);
+        console.log('EmailJS cargado e inicializado con key:', c.publicKey);
         resolve();
       };
-      script.onerror = () => reject(new Error('No se pudo cargar EmailJS'));
-      document.head.appendChild(script);
+      s.onerror = () => reject(new Error('No se pudo cargar EmailJS desde CDN'));
+      document.head.appendChild(s);
     });
   }
 
-  // ─────────────────────────────────────────────
-  //  Convertir Blob a base64
-  // ─────────────────────────────────────────────
-  function blobABase64(blob) {
-    return new Promise((resolve, reject) => {
-      const reader = new FileReader();
-      reader.onload  = () => resolve(reader.result.split(',')[1]);
-      reader.onerror = () => reject(new Error('Error al leer el PDF'));
-      reader.readAsDataURL(blob);
-    });
-  }
+  async function enviar({ destinatarios, asunto, cuerpo, pdfBlob, nombreArchivo, charlaConfig, asistentes }) {
 
-  // ─────────────────────────────────────────────
-  //  ENVIAR CORREO
-  //  Si EmailJS no está configurado, solo descarga
-  // ─────────────────────────────────────────────
-  async function enviar({ destinatarios, asunto, cuerpo, pdfBlob, nombreArchivo }) {
-    // Verificar configuración
-    const configurado = CONFIG.publicKey !== 'TU_PUBLIC_KEY_AQUI' &&
-                        CONFIG.serviceId !== 'TU_SERVICE_ID_AQUI' &&
-                        CONFIG.templateId !== 'TU_TEMPLATE_ID_AQUI';
-
-    if (!configurado) {
-      console.warn('EmailJS no está configurado. El PDF se descargará localmente.');
-      // Aun así descargar el PDF localmente
+    // Siempre descargar PDF localmente
+    if (pdfBlob && typeof GenerarPDF !== 'undefined') {
       GenerarPDF.descargar(pdfBlob, nombreArchivo || 'charla.pdf');
+    }
+
+    if (!configurado()) {
       throw Object.assign(
         new Error('EmailJS no configurado. PDF descargado localmente.'),
-        { tipoPDF: true }
+        { soloDescarga: true }
       );
     }
 
     await cargarEmailJS();
-    const pdfBase64 = await blobABase64(pdfBlob);
 
-    // Enviar a cada destinatario
-    const promesas = destinatarios.map(correo =>
-      emailjs.send(CONFIG.serviceId, CONFIG.templateId, {
-        to_email:   correo,
-        subject:    asunto,
-        message:    cuerpo,
-        from_name:  CONFIG.fromName,
-        pdf_base64: pdfBase64,
-        pdf_nombre: nombreArchivo || 'charla.pdf'
+    const cfg   = getCfg();
+    const lista = destinatarios || (charlaConfig ? (charlaConfig.correos || []) : []);
+    const tema  = (charlaConfig && charlaConfig.tema) ? charlaConfig.tema : (asunto || 'Charla');
+    const fecha = (charlaConfig && charlaConfig.fecha) ? charlaConfig.fecha : '';
+    const cap   = (charlaConfig && charlaConfig.capacitador) ? charlaConfig.capacitador : '';
+    const total = asistentes ? asistentes.length : 0;
+
+    console.log('=== ENVIANDO CORREO ===');
+    console.log('Destinatarios:', lista);
+    console.log('Service:', cfg.serviceId, '| Template:', cfg.templateId);
+
+    if (!lista.length) {
+      throw new Error('No hay correos configurados para el envío.');
+    }
+
+    const mensaje = 'Registro de asistencia a Charla de 5 Min\n\n' +
+      'Tema: ' + tema + '\n' +
+      'Fecha: ' + fecha + '\n' +
+      'Sede: ' + (charlaConfig ? charlaConfig.sede || '' : '') + '\n' +
+      'Capacitador: ' + cap + '\n' +
+      'Total asistentes: ' + total + '\n\n' +
+      'El PDF fue descargado en el dispositivo del expositor.\n' +
+      'Sistema de Charlas - APTIM PERU S.A.C.';
+
+    const resultados = await Promise.allSettled(
+      lista.map(correo => {
+        console.log('Enviando a:', correo);
+        return emailjs.send(cfg.serviceId, cfg.templateId, {
+          to_email: correo,
+          subject:  'Charla 5 Min — ' + tema + ' — ' + fecha,
+          message:  mensaje,
+          name:     'APTIM PERU - Charlas'
+        });
       })
     );
 
-    const resultados = await Promise.allSettled(promesas);
-    const errores = resultados
-      .filter(r => r.status === 'rejected')
-      .map(r => r.reason?.text || r.reason?.message || 'Error desconocido');
+    resultados.forEach((r, i) => {
+      if (r.status === 'fulfilled') {
+        console.log('OK enviado a:', lista[i], r.value);
+      } else {
+        console.error('ERROR enviando a:', lista[i], r.reason);
+      }
+    });
 
-    if (errores.length === destinatarios.length) {
-      throw new Error('No se pudo enviar a ningún destinatario: ' + errores[0]);
+    const errores = resultados.filter(r => r.status === 'rejected');
+    if (errores.length === lista.length) {
+      const msg = errores[0].reason?.text || errores[0].reason?.message || 'Error desconocido';
+      throw new Error('Error al enviar correo: ' + msg);
     }
-    if (errores.length > 0) {
-      console.warn('Algunos envíos fallaron:', errores);
-    }
 
-    return { enviados: destinatarios.length - errores.length, errores };
+    return { enviados: lista.length - errores.length };
   }
 
-  // ─────────────────────────────────────────────
-  //  Guardar configuración de EmailJS
-  // ─────────────────────────────────────────────
-  function guardarConfigEmailJS(publicKey, serviceId, templateId) {
-    localStorage.setItem('ejs_public_key',  publicKey);
-    localStorage.setItem('ejs_service_id',  serviceId);
-    localStorage.setItem('ejs_template_id', templateId);
-    CONFIG.publicKey  = publicKey;
-    CONFIG.serviceId  = serviceId;
-    CONFIG.templateId = templateId;
+  function guardarConfig(pk, si, ti) {
+    localStorage.setItem('ejs_pk', pk || DEFAULTS.publicKey);
+    localStorage.setItem('ejs_si', si || DEFAULTS.serviceId);
+    localStorage.setItem('ejs_ti', ti || DEFAULTS.templateId);
+    if (window.emailjs) emailjs.init(pk || DEFAULTS.publicKey);
   }
 
-  function obtenerConfigEmailJS() {
-    return {
-      publicKey:  CONFIG.publicKey  !== 'TU_PUBLIC_KEY_AQUI'  ? CONFIG.publicKey  : '',
-      serviceId:  CONFIG.serviceId  !== 'TU_SERVICE_ID_AQUI'  ? CONFIG.serviceId  : '',
-      templateId: CONFIG.templateId !== 'TU_TEMPLATE_ID_AQUI' ? CONFIG.templateId : '',
-    };
-  }
+  function obtenerConfig() { return getCfg(); }
 
-  function estaConfigurado() {
-    return CONFIG.publicKey  !== 'TU_PUBLIC_KEY_AQUI' &&
-           CONFIG.serviceId  !== 'TU_SERVICE_ID_AQUI' &&
-           CONFIG.templateId !== 'TU_TEMPLATE_ID_AQUI';
-  }
-
-  // ─────────────────────────────────────────────
-  //  API pública
-  // ─────────────────────────────────────────────
-  return {
-    enviar,
-    guardarConfig:   guardarConfigEmailJS,
-    obtenerConfig:   obtenerConfigEmailJS,
-    estaConfigurado
-  };
+  return { enviar, guardarConfig, obtenerConfig, estaConfigurado: configurado };
 })();

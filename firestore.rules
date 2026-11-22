@@ -1,0 +1,21 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Personal — lectura libre, escritura libre (app interna)
+    match /personal/{doc} {
+      allow read, write: if true;
+    }
+    // Charlas
+    match /charlas/{doc} {
+      allow read, write: if true;
+    }
+    // Asistencias
+    match /asistencias/{doc} {
+      allow read, write: if true;
+    }
+    // Config
+    match /config/{doc} {
+      allow read, write: if true;
+    }
+  }
+}

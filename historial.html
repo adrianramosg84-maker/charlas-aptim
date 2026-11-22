@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="es">
 <head>
   <meta charset="UTF-8">
@@ -21,15 +21,17 @@
 <!-- ═══ ENCABEZADO ═══ -->
 <header class="header">
   <div class="header-logo">
-    <img src="assets/logo.png" alt="APTIM" style="height:38px; width:auto;">
+    <img src="assets/logo.png" alt="APTIM" style="height:34px; width:auto;">
   </div>
   <div class="header-texto">
     <h1>Historial de Charlas</h1>
     <p>APTIM PERÚ S.A.C. — Acceso EHS</p>
   </div>
   <nav class="header-nav">
-    <a href="index.html"     class="btn-nav">📋 Nueva Charla</a>
-    <a href="historial.html" class="btn-nav activo">📂 Historial</a>
+    <a href="index.html" class="btn-nav">Inicio</a>
+    <a href="historial.html"  class="btn-nav activo">Historial</a>
+    <a href="personal.html" class="btn-nav">Personal</a>
+    <a href="configuracion.html" class="btn-nav">Config</a>
   </nav>
 </header>
 
@@ -128,8 +130,26 @@
 
     <div class="modal-botones" style="flex-wrap:wrap;">
       <button class="btn btn-gris"      onclick="cerrarModalDetalle()">Cerrar</button>
-      <button class="btn btn-primario"  id="btn-reenviar-correo" onclick="reenviarCorreo()">📧 Reenviar por Correo</button>
-      <button class="btn btn-verde"     id="btn-regenrar-pdf"    onclick="regenerarPDF()">📄 Descargar PDF</button>
+      <button class="btn btn-verde"     id="btn-regenrar-pdf" onclick="regenerarPDF()">📄 Descargar PDF</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ MODAL ELIMINAR CHARLA ═══ -->
+<div class="modal-fondo" id="modal-eliminar-charla">
+  <div class="modal">
+    <div class="modal-titulo">🗑 Eliminar Charla</div>
+    <p style="font-size:0.9rem;color:#374151;margin-bottom:8px;">
+      ¿Confirma eliminar este registro?
+    </p>
+    <div id="eliminar-charla-info"
+         style="background:#fef2f2;border-radius:8px;padding:12px;font-weight:700;color:#dc2626;margin-bottom:8px;font-size:0.88rem;"></div>
+    <p style="font-size:0.82rem;color:#6b7280;">
+      ⚠️ Esta acción eliminará la charla y todos sus registros de asistencia permanentemente.
+    </p>
+    <div class="modal-botones">
+      <button class="btn btn-gris" onclick="cerrarEliminarCharla()">Cancelar</button>
+      <button class="btn btn-rojo" onclick="ejecutarEliminarCharla()">🗑 Eliminar definitivamente</button>
     </div>
   </div>
 </div>
@@ -170,10 +190,9 @@
 <div class="toast-container" id="toast-container"></div>
 
 <!-- ═══ SCRIPTS ═══ -->
-<script src="js/database.js"></script>
+<script src="js/firestore.js"></script>
 <script src="js/app.js"></script>
 <script src="js/pdf.js"></script>
-<script src="js/email.js"></script>
 
 <script>
 // ══════════════════════════════════════════════
@@ -197,9 +216,10 @@ document.addEventListener('DOMContentLoaded', async () => {
 // ══════════════════════════════════════════════
 //  LOGIN EHS
 // ══════════════════════════════════════════════
-function verificarAcceso() {
+async function verificarAcceso() {
   const pass = document.getElementById('input-pass').value;
-  if (DB.ehs.verificar(pass)) {
+  const ok = await DB.ehs.verificar(pass);
+  if (ok) {
     document.getElementById('pass-error').classList.remove('visible');
     sessionStorage.setItem('ehs_sesion', '1');
     mostrarHistorial();
@@ -300,7 +320,7 @@ function renderizarLista(lista) {
     const tipos = (c.tiposActividad||[]).join(', ') || '—';
 
     return `
-      <div class="historial-item" onclick="verDetalle(${c.id})">
+      <div class="historial-item" onclick="verDetalle('${c.id}')">
         <div class="historial-fecha">
           <div class="dia">${f.dia}</div>
           <div class="mes">${f.mes}</div>
@@ -312,8 +332,9 @@ function renderizarLista(lista) {
         <div style="display:flex; flex-direction:column; align-items:flex-end; gap:6px; flex-shrink:0;">
           ${badgeEstado}
           <div style="display:flex; gap:6px;">
-            <button class="btn btn-gris btn-chico" onclick="event.stopPropagation(); descargarDirecto(${c.id})" title="Descargar PDF">📄</button>
-            <button class="btn btn-gris btn-chico" onclick="event.stopPropagation(); reenviarDirecto(${c.id})" title="Reenviar correo">📧</button>
+            <button class="btn btn-gris btn-chico" onclick="event.stopPropagation(); descargarDirecto('${c.id}')" title="Descargar PDF">📄</button>
+            ${c.estado === 'abierta' ? `<button class="btn btn-naranja btn-chico" onclick="event.stopPropagation(); completarCharla('${c.id}')" title="Completar charla">✏️ Completar</button>` : ''}
+            <button class="btn btn-rojo btn-chico" onclick="event.stopPropagation(); confirmarEliminarCharla('${c.id}', '${(c.tema||'').replace(/'/g,"\\'")}', '${c.fecha||''}')" title="Eliminar">🗑</button>
           </div>
         </div>
       </div>`;
@@ -373,13 +394,54 @@ function cerrarModalDetalle() {
 }
 
 // ══════════════════════════════════════════════
+//  ELIMINAR CHARLA
+// ══════════════════════════════════════════════
+let charlaEliminarId = null;
+
+function confirmarEliminarCharla(id, tema, fecha) {
+  charlaEliminarId = id;
+  document.getElementById('eliminar-charla-info').textContent =
+    'Tema: ' + tema + ' | Fecha: ' + fecha;
+  document.getElementById('modal-eliminar-charla').classList.add('visible');
+}
+
+function cerrarEliminarCharla() {
+  document.getElementById('modal-eliminar-charla').classList.remove('visible');
+  charlaEliminarId = null;
+}
+
+async function ejecutarEliminarCharla() {
+  if (!charlaEliminarId) return;
+  mostrarOverlay('Eliminando charla...');
+  try {
+    await DB.charlas.eliminar(charlaEliminarId);
+    cerrarEliminarCharla();
+    await cargarCharlas();
+    mostrarToast('✅ Charla eliminada correctamente', 'exito');
+  } catch(e) {
+    mostrarToast('Error al eliminar: ' + e.message, 'error');
+  } finally {
+    ocultarOverlay();
+  }
+}
+
+// ══════════════════════════════════════════════
+//  COMPLETAR CHARLA ABIERTA
+// ══════════════════════════════════════════════
+function completarCharla(charlaId) {
+  // Guardar el ID en sessionStorage y redirigir a cierre.html
+  sessionStorage.setItem('charla_id_activa', String(charlaId));
+  window.location.href = 'cierre.html';
+}
+
+// ══════════════════════════════════════════════
 //  DESCARGAR PDF
 // ══════════════════════════════════════════════
 async function descargarDirecto(charlaId) {
   mostrarOverlay('Generando PDF...');
   try {
-    const charla     = await DB.charlas.obtener(charlaId);
-    const asistentes = await DB.asistencias.porCharla(charlaId);
+    const charla     = await DB.charlas.obtener(String(charlaId));
+    const asistentes = await DB.asistencias.porCharla(String(charlaId));
     const blob       = await GenerarPDF.crear(charla, asistentes);
     GenerarPDF.descargar(blob, nombreArchivoPDF(charla));
     mostrarToast('PDF descargado', 'exito');
@@ -394,36 +456,6 @@ async function regenerarPDF() {
   if (!charlaDetalleActiva) return;
   cerrarModalDetalle();
   await descargarDirecto(charlaDetalleActiva.charla.id);
-}
-
-// ══════════════════════════════════════════════
-//  REENVIAR CORREO
-// ══════════════════════════════════════════════
-async function reenviarDirecto(charlaId) {
-  mostrarOverlay('Reenviando correo...');
-  try {
-    const charla     = await DB.charlas.obtener(charlaId);
-    const asistentes = await DB.asistencias.porCharla(charlaId);
-    const blob       = await GenerarPDF.crear(charla, asistentes);
-    await Correo.enviar({
-      destinatarios: charla.correos || [],
-      asunto: `[REENVÍO] Charla — ${charla.tema} — ${formatearFecha(charla.fecha)}`,
-      cuerpo: `Reenvío del registro de asistencia.<br><b>Tema:</b> ${charla.tema}<br><b>Asistentes:</b> ${asistentes.length}`,
-      pdfBlob: blob,
-      nombreArchivo: nombreArchivoPDF(charla)
-    });
-    mostrarToast('Correo reenviado correctamente', 'exito');
-  } catch(e) {
-    mostrarToast('Error al reenviar: ' + e.message, 'error');
-  } finally {
-    ocultarOverlay();
-  }
-}
-
-async function reenviarCorreo() {
-  if (!charlaDetalleActiva) return;
-  cerrarModalDetalle();
-  await reenviarDirecto(charlaDetalleActiva.charla.id);
 }
 
 // ══════════════════════════════════════════════
@@ -457,12 +489,13 @@ function guardarNuevaPass() {
   if (nueva !== confirmar) {
     err.textContent = 'Las contraseñas nuevas no coinciden.'; err.style.visibility = 'visible'; return;
   }
-  if (!DB.ehs.cambiarPass(actual, nueva)) {
-    err.textContent = 'La contraseña actual es incorrecta.'; err.style.visibility = 'visible'; return;
-  }
-
-  cerrarCambioPass();
-  mostrarToast('Contraseña actualizada correctamente', 'exito');
+  DB.ehs.cambiarPass(actual, nueva).then(ok => {
+    if (!ok) {
+      err.textContent = 'La contraseña actual es incorrecta.'; err.style.visibility = 'visible'; return;
+    }
+    cerrarCambioPass();
+    mostrarToast('Contraseña actualizada correctamente', 'exito');
+  });
 }
 
 // ══════════════════════════════════════════════
@@ -486,5 +519,10 @@ if ('serviceWorker' in navigator) {
   });
 }
 </script>
+
+<footer class="app-footer">
+  Creado por <strong>AR Tecnology</strong> · Industrial engineering software
+</footer>
+
 </body>
 </html>

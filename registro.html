@@ -1,96 +1,119 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="es">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
-  <title>Registro de Asistencia — APTIM PERÚ</title>
+  <title>Registrar Asistentes — APTIM PERÚ</title>
   <link rel="stylesheet" href="css/styles.css">
-
-  <!-- PWA -->
   <link rel="manifest" href="manifest.json">
   <meta name="theme-color" content="#1a3a5c">
-  <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <meta name="apple-mobile-web-app-title" content="Charlas APTIM">
   <link rel="apple-touch-icon" href="assets/icon-192.png">
-  <link rel="icon" type="image/png" sizes="192x192" href="assets/icon-192.png">
 </head>
 <body>
 
-<!-- ═══ ENCABEZADO ═══ -->
+<!-- FLASH DE REGISTRO -->
+<div id="registro-flash" role="alert" aria-live="assertive">
+  <svg width="60" height="60" viewBox="0 0 20 20" fill="white" style="margin-bottom:8px">
+    <path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"/>
+  </svg>
+  <div class="flash-name" id="flash-nombre"></div>
+  <div class="flash-status">REGISTRADO</div>
+</div>
+
+<!-- ENCABEZADO -->
 <header class="header">
   <div class="header-logo">
-    <img src="assets/logo.png" alt="APTIM" style="height:38px; width:auto;">
+    <img src="assets/logo.png" alt="APTIM" style="height:34px;width:auto;">
   </div>
   <div class="header-texto">
-    <h1 id="header-tema">Cargando...</h1>
-    <p  id="header-sub">APTIM PERÚ — Registro de Asistencia</p>
+    <h1>Registrar Asistentes</h1>
+    <p>APTIM PERÚ — Charla de 5 Min</p>
   </div>
   <nav class="header-nav">
-    <a href="index.html"     class="btn-nav">📋 Nueva</a>
-    <a href="historial.html" class="btn-nav">📂 Historial</a>
+    <a href="index.html" class="btn-nav">Inicio</a>
   </nav>
 </header>
 
-<!-- ═══ CONTENIDO ═══ -->
-<div class="contenedor-ancho">
+<div class="contenedor-ancho" style="padding:0 8px;">
 
-  <!-- ── Estadísticas en tiempo real ── -->
-  <div class="stats-bar" style="margin-top:16px;">
+  <!-- Estadísticas -->
+  <div class="stats-bar" style="margin-top:12px;">
     <div class="stat-item verde">
       <div class="stat-numero" id="stat-registrados">0</div>
       <div class="stat-label">Registrados</div>
     </div>
     <div class="stat-item naranja">
       <div class="stat-numero" id="stat-pagina">1</div>
-      <div class="stat-label">Página actual</div>
+      <div class="stat-label">Página</div>
     </div>
     <div class="stat-item">
       <div class="stat-numero" id="stat-total-paginas">1</div>
-      <div class="stat-label">Total páginas</div>
+      <div class="stat-label">Total págs.</div>
     </div>
   </div>
 
-  <!-- Layout 2 columnas en tablet, 1 en celular -->
-  <div style="display:grid; grid-template-columns:1fr 1fr; gap:16px;" id="grid-principal">
+  <!-- Método de firma -->
+  <div class="card" style="margin-top:12px;padding:14px 16px;">
+    <div class="card-titulo" style="margin-bottom:10px;"><span class="icono">✍️</span> Método de Registro</div>
+    <div style="display:flex;gap:10px;flex-wrap:wrap;">
 
-    <!-- ── COLUMNA IZQUIERDA: Escáner ── -->
+      <label id="opt-timestamp" style="
+        flex:1; min-width:140px; display:flex; align-items:center; gap:10px;
+        padding:12px 14px; border:2px solid #2563a8; border-radius:10px;
+        background:#dbeafe; cursor:pointer; user-select:none;">
+        <input type="radio" name="metodo" value="timestamp" checked style="display:none;">
+        <span style="font-size:1.3rem;">⏱️</span>
+        <div>
+          <div style="font-weight:700;font-size:0.88rem;color:#1a3a5c;">Solo Timestamp</div>
+          <div style="font-size:0.72rem;color:#6b7280;">Registro automático con hora</div>
+        </div>
+      </label>
+
+      <label id="opt-firma" style="
+        flex:1; min-width:140px; display:flex; align-items:center; gap:10px;
+        padding:12px 14px; border:2px solid #d1d5db; border-radius:10px;
+        background:#fff; cursor:pointer; user-select:none;">
+        <input type="radio" name="metodo" value="firma" style="display:none;">
+        <span style="font-size:1.3rem;">✍️</span>
+        <div>
+          <div style="font-weight:700;font-size:0.88rem;color:#1a3a5c;">Firma en Pantalla</div>
+          <div style="font-size:0.72rem;color:#6b7280;">Firma con el dedo</div>
+        </div>
+      </label>
+
+    </div>
+  </div>
+
+  <!-- Grid: escáner + lista -->
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px;" id="grid-principal">
+
+    <!-- ESCÁNER -->
     <div>
-
-      <!-- Área de cámara -->
-      <div class="card" style="padding:16px;">
+      <div class="card" style="padding:14px;">
         <div class="card-titulo"><span class="icono">📷</span> Escanear Fotocheck</div>
 
         <div class="scanner-area" id="scanner-area">
           <video id="video-scanner" autoplay muted playsinline></video>
           <div class="scanner-overlay">
-            <div class="scanner-marco">
-              <div class="scanner-linea"></div>
-            </div>
+            <div class="scanner-marco"><div class="scanner-linea"></div></div>
           </div>
           <div class="scanner-status" id="scanner-status">Iniciando cámara...</div>
         </div>
 
-        <!-- Botones de cámara -->
-        <div style="display:flex; gap:8px; margin-top:10px;">
-          <button class="btn btn-primario btn-chico" id="btn-camara" onclick="toggleCamara()" style="flex:1;">
-            ⏸ Pausar
-          </button>
-          <button class="btn btn-gris btn-chico" onclick="cambiarCamara()" style="flex:1;">
-            🔄 Cambiar cámara
-          </button>
+        <div style="display:flex;gap:8px;margin-top:10px;">
+          <button class="btn btn-primario btn-chico" id="btn-camara" onclick="toggleCamara()" style="flex:1;">⏸ Pausar</button>
+          <button class="btn btn-gris btn-chico" onclick="cambiarCamara()" style="flex:1;">🔄 Cambiar</button>
         </div>
 
         <hr class="divider">
 
-        <!-- Búsqueda manual -->
         <div class="form-grupo mb-8">
           <label style="font-size:0.83rem;">Buscar por nombre o DNI:</label>
           <div class="buscador-wrap">
             <input type="text" id="input-busqueda"
-                   placeholder="Nombre o DNI del trabajador..."
+                   placeholder="Nombre o DNI..."
                    autocomplete="off"
                    oninput="buscarTrabajador(this.value)"
                    onkeydown="teclasBusqueda(event)">
@@ -98,91 +121,75 @@
           </div>
         </div>
 
-        <!-- Entrada manual DNI (también captura pistola USB) -->
         <div class="form-grupo">
-          <label style="font-size:0.83rem;">Ingresar DNI directo (lector USB / manual):</label>
-          <div style="display:flex; gap:8px;">
+          <label style="font-size:0.83rem;">Ingresar DNI directo:</label>
+          <div style="display:flex;gap:8px;">
             <input type="text" id="input-dni-directo"
                    placeholder="DNI..."
                    maxlength="12"
                    inputmode="numeric"
                    onkeydown="teclaDNI(event)"
-                   style="font-size:1.1rem; font-weight:700; letter-spacing:2px;">
-            <button class="btn btn-verde btn-chico" onclick="registrarDesdeDNI()">✓ OK</button>
+                   style="font-size:1.1rem;font-weight:700;letter-spacing:2px;">
+            <button class="btn btn-verde btn-chico" onclick="registrarDesdeDNI()">✓</button>
           </div>
         </div>
+
+        <!-- Resultado del scan -->
+        <div id="resultado-scan" style="display:none;margin-top:10px;"></div>
       </div>
+    </div>
 
-      <!-- Resultado del último scan -->
-      <div id="resultado-scan" style="display:none; margin-bottom:16px;"></div>
-
-    </div><!-- /col izq -->
-
-    <!-- ── COLUMNA DERECHA: Lista de asistentes ── -->
+    <!-- LISTA -->
     <div>
-      <div class="card" style="padding:16px;">
+      <div class="card" style="padding:14px;">
         <div class="card-titulo" style="justify-content:space-between;">
-          <span><span class="icono">📝</span> Asistentes Registrados</span>
+          <span><span class="icono">📝</span> Asistentes</span>
           <span class="pagina-indicador" id="indicador-pagina">Pág 1 de 1</span>
         </div>
-
-        <div id="tabla-wrap" style="overflow-x:auto; max-height:420px; overflow-y:auto;">
+        <div style="overflow-x:auto;max-height:380px;overflow-y:auto;">
           <table class="tabla-registro" id="tabla-asistentes">
             <thead>
               <tr>
                 <th>#</th>
                 <th>Apellidos y Nombres</th>
-                <th>DNI</th>
                 <th>Hora</th>
                 <th>Firma</th>
               </tr>
             </thead>
             <tbody id="tbody-asistentes">
               <tr id="fila-vacia">
-                <td colspan="5" style="text-align:center; color:#9ca3af; padding:30px; font-size:0.85rem;">
+                <td colspan="4" style="text-align:center;color:#9ca3af;padding:30px;font-size:0.85rem;">
                   📋 Esperando primer registro...
                 </td>
               </tr>
             </tbody>
           </table>
         </div>
-
-        <!-- Nota de página -->
-        <div id="nota-nueva-pagina" style="display:none; background:#eff6ff; border-radius:6px; padding:8px 12px; margin-top:10px; font-size:0.8rem; color:#1d4ed8; text-align:center;">
-          📄 Se generará una nueva página del formato cada 20 trabajadores
-        </div>
       </div>
-    </div><!-- /col der -->
+    </div>
 
   </div><!-- /grid -->
 
-  <!-- ── BOTÓN CERRAR CHARLA ── -->
-  <div style="margin-top:8px; display:flex; gap:12px; flex-wrap:wrap;">
-    <button class="btn btn-rojo btn-grande" style="flex:1;" onclick="confirmarCierre()">
-      📄 CERRAR CHARLA Y GENERAR PDF
-    </button>
-    <button class="btn btn-gris" onclick="window.location.href='index.html'" style="padding:16px 20px;">
-      ← Volver
+  <!-- Botón continuar -->
+  <div style="margin-top:12px;display:flex;gap:10px;">
+    <a href="index.html" class="btn btn-gris" style="padding:16px 20px;">← Cancelar</a>
+    <button class="btn btn-verde btn-grande" style="flex:1;" onclick="continuar()">
+      Continuar → Datos de la Charla
     </button>
   </div>
 
-</div><!-- /contenedor-ancho -->
+</div><!-- /contenedor -->
 
-<!-- ═══ MODAL FIRMA TRABAJADOR ═══ -->
+<!-- MODAL FIRMA TRABAJADOR -->
 <div class="modal-fondo" id="modal-firma">
   <div class="modal">
     <div class="modal-titulo">✍️ Firma del Trabajador</div>
-
-    <div id="info-trabajador-modal" style="background:#f0fdf4; border-radius:8px; padding:12px 16px; margin-bottom:16px;">
-      <div style="font-weight:700; font-size:0.95rem;" id="modal-nombre"></div>
-      <div style="font-size:0.8rem; color:#6b7280; margin-top:3px;" id="modal-detalle"></div>
+    <div id="info-trabajador-modal" style="background:#f0fdf4;border-radius:8px;padding:12px 16px;margin-bottom:16px;">
+      <div style="font-weight:700;font-size:0.95rem;" id="modal-nombre"></div>
+      <div style="font-size:0.8rem;color:#6b7280;margin-top:3px;" id="modal-detalle"></div>
     </div>
-
-    <!-- Canvas firma -->
-    <div id="wrap-firma-modal" class="">
-      <label style="font-size:0.83rem; font-weight:600; margin-bottom:6px; display:block;">
-        Firme aquí con el dedo:
-      </label>
+    <div id="wrap-firma-modal">
+      <label style="font-size:0.83rem;font-weight:600;margin-bottom:6px;display:block;">Firme aquí con el dedo:</label>
       <div class="firma-wrap" id="area-firma-modal">
         <canvas id="canvas-firma-modal" height="130"></canvas>
         <div class="firma-placeholder">
@@ -192,49 +199,19 @@
       </div>
       <button class="btn-limpiar-firma" onclick="limpiarFirmaModal()">🗑 Limpiar</button>
     </div>
-
-    <!-- Huella digital -->
-    <div id="wrap-huella-modal" class="oculto">
-      <button class="btn btn-primario btn-bloque" id="btn-huella-modal" onclick="capturarHuellaModal()">
-        👆 Colocar Huella Digital
-      </button>
-      <div id="estado-huella-modal" style="text-align:center; font-size:0.82rem; color:#6b7280; margin-top:8px;"></div>
-    </div>
-
     <div class="modal-botones">
       <button class="btn btn-gris" onclick="cancelarFirma()">Cancelar</button>
-      <button class="btn btn-verde" id="btn-confirmar-firma" onclick="confirmarFirma()">
-        ✅ Confirmar Registro
-      </button>
+      <button class="btn btn-verde" onclick="confirmarFirma()">✅ Confirmar</button>
     </div>
   </div>
 </div>
 
-<!-- ═══ MODAL CONFIRMACIÓN CIERRE ═══ -->
-<div class="modal-fondo" id="modal-cierre">
-  <div class="modal">
-    <div class="modal-titulo">📄 Cerrar Charla</div>
-    <p style="font-size:0.9rem; color:#374151; margin-bottom:8px;">
-      ¿Confirma que desea cerrar la charla y generar el PDF?
-    </p>
-    <div id="resumen-cierre" style="background:#f3f4f6; border-radius:8px; padding:12px; font-size:0.85rem; line-height:1.8;">
-    </div>
-    <div class="modal-botones">
-      <button class="btn btn-gris" onclick="cerrarModalCierre()">Cancelar</button>
-      <button class="btn btn-verde" id="btn-generar-pdf" onclick="cerrarYGenerarPDF()">
-        📄 Generar PDF y Enviar
-      </button>
-    </div>
-  </div>
-</div>
-
-<!-- ═══ MODAL TRABAJADOR NO ENCONTRADO ═══ -->
+<!-- MODAL TRABAJADOR NO ENCONTRADO -->
 <div class="modal-fondo" id="modal-manual">
   <div class="modal">
     <div class="modal-titulo">⚠️ Trabajador No Encontrado</div>
-    <p style="font-size:0.85rem; color:#6b7280; margin-bottom:12px;">
-      El DNI <strong id="modal-dni-desconocido"></strong> no está en la lista maestra.
-      Puede registrarlo manualmente:
+    <p style="font-size:0.85rem;color:#6b7280;margin-bottom:12px;">
+      DNI <strong id="modal-dni-desconocido"></strong> no está en la lista. Registrar manualmente:
     </p>
     <div class="form-grupo">
       <label>Apellidos y Nombres <span class="req">*</span></label>
@@ -246,7 +223,7 @@
     </div>
     <div class="form-grupo">
       <label>Cargo</label>
-      <input type="text" id="input-cargo-manual" placeholder="Cargo del trabajador">
+      <input type="text" id="input-cargo-manual" placeholder="Cargo">
     </div>
     <div class="modal-botones">
       <button class="btn btn-gris" onclick="cerrarModalManual()">Cancelar</button>
@@ -255,88 +232,95 @@
   </div>
 </div>
 
-<!-- ═══ OVERLAY DE CARGA ═══ -->
-<div class="modal-fondo" id="overlay-carga" style="background:rgba(0,0,0,0.7);">
-  <div style="text-align:center; color:#fff;">
-    <div class="spinner" style="margin: 0 auto 16px;width:48px;height:48px;border-width:5px;"></div>
-    <div id="texto-carga" style="font-size:1rem; font-weight:600;">Generando PDF...</div>
-    <div id="subtexto-carga" style="font-size:0.82rem; opacity:0.8; margin-top:6px;"></div>
-  </div>
-</div>
-
-<!-- ═══ TOAST ═══ -->
+<!-- TOAST -->
 <div class="toast-container" id="toast-container"></div>
 
-<!-- ═══ SCRIPTS ═══ -->
-<script src="js/database.js"></script>
+<!-- SCRIPTS -->
+<script src="js/firestore.js"></script>
 <script src="js/app.js"></script>
 <script src="js/firma.js"></script>
 <script src="js/scanner.js"></script>
-<script src="js/pdf.js"></script>
-<script src="js/email.js"></script>
 
 <script>
-// ═══════════════════════════════════════════════════════
-//  Estado global de la pantalla de registro
-// ═══════════════════════════════════════════════════════
-let config         = null;   // configuración de la charla
-let charlaId       = null;   // id en IndexedDB
-let asistentes     = [];     // lista de asistentes registrados en esta sesión
-let trabajadorPendiente = null; // trabajador esperando firma
-let camaraActiva   = false;
-let camaraFacingMode = 'environment';
+let asistentes          = [];
+let listaPersonalMemoria = [];
+let trabajadorPendiente  = null;
+let charlaId             = null;
+let camaraActiva         = false;
+let camaraFacingMode     = 'environment';
+let procesando           = false;
+let ultimoDNIescaneado   = '';
+let ultimoTiempoEscaneo  = 0;
 
-// ═══════════════════════════════════════════════════════
-//  INICIALIZACIÓN
-// ═══════════════════════════════════════════════════════
-document.addEventListener('DOMContentLoaded', async () => {
-  // Verificar que hay configuración de charla
-  config = obtenerConfigCharla();
-  if (!config) {
-    mostrarToast('No hay una charla configurada. Redirigiendo...', 'aviso');
-    setTimeout(() => window.location.href = 'index.html', 1500);
-    return;
-  }
-
-  // Inicializar DB
-  await DB.inicializar();
-
-  // Guardar la charla en la BD y obtener su ID
-  charlaId = sessionStorage.getItem('charla_id_activa');
-  if (!charlaId) {
-    charlaId = await DB.charlas.guardar({
-      ...config,
-      estado: 'abierta',
-      totalAsistentes: 0
+// ── Método de firma — UI ──
+document.querySelectorAll('input[name="metodo"]').forEach(radio => {
+  radio.closest('label').addEventListener('click', () => {
+    document.querySelectorAll('input[name="metodo"]').forEach(r => {
+      const lbl = r.closest('label');
+      if (r.checked || r === radio) {
+        r.checked = true;
+        lbl.style.borderColor  = '#2563a8';
+        lbl.style.background   = '#dbeafe';
+      } else {
+        lbl.style.borderColor  = '#d1d5db';
+        lbl.style.background   = '#fff';
+      }
     });
-    sessionStorage.setItem('charla_id_activa', charlaId);
+    // Reseleccionar el clickeado
+    radio.checked = true;
+    radio.closest('label').style.borderColor = '#2563a8';
+    radio.closest('label').style.background  = '#dbeafe';
+    // Deseleccionar el otro
+    document.querySelectorAll('input[name="metodo"]').forEach(r => {
+      if (r !== radio) {
+        r.checked = false;
+        r.closest('label').style.borderColor = '#d1d5db';
+        r.closest('label').style.background  = '#fff';
+      }
+    });
+  });
+});
+
+// ── Inicialización ──
+document.addEventListener('DOMContentLoaded', async () => {
+  document.getElementById('scanner-status').textContent = '⏳ Conectando...';
+
+  try {
+    await Promise.race([
+      DB.inicializar(),
+      new Promise((_, rej) => setTimeout(() => rej(new Error('timeout')), 10000))
+    ]);
+  } catch(e) {
+    console.warn('Firestore lento:', e.message);
   }
 
-  // Cargar asistentes previos (si se recargó la página)
-  asistentes = await DB.asistencias.porCharla(charlaId);
+  // Recuperar charla existente si viene de "misma lista"
+  charlaId = sessionStorage.getItem('charla_id_activa') || null;
 
-  // Actualizar UI
-  actualizarHeader();
+  // Si hay charlaId existente (viene de duplicar lista), cargar asistentes
+  if (charlaId && charlaId !== 'null') {
+    try {
+      asistentes = await DB.asistencias.porCharla(String(charlaId));
+    } catch(e) { asistentes = []; }
+  }
+  // Si NO hay charlaId, NO crear en Firestore todavía.
+  // Se creará cuando se registre el PRIMER asistente.
+
+  // Cargar personal en memoria
+  try {
+    listaPersonalMemoria = await DB.personal.todos();
+  } catch(e) { listaPersonalMemoria = []; }
+
   actualizarTabla();
   actualizarStats();
-
-  // Iniciar escáner
   iniciarEscaner();
-
-  // Conectar pistola USB / entrada de teclado
   Scanner.conectarInputUSB('input-dni-directo', procesarDNI);
 
-  // Cerrar dropdowns al tocar fuera
-  document.addEventListener('click', (e) => {
-    if (!e.target.closest('.buscador-wrap')) {
+  document.addEventListener('click', e => {
+    if (!e.target.closest('.buscador-wrap'))
       document.getElementById('resultados-busqueda').classList.remove('visible');
-    }
   });
 
-  // Ocultar overlay de carga
-  document.getElementById('overlay-carga').classList.remove('visible');
-
-  // Responsive: colapsar grid en móvil
   ajustarLayout();
   window.addEventListener('resize', ajustarLayout);
 });
@@ -350,152 +334,115 @@ function ajustarLayout() {
   }
 }
 
-// ═══════════════════════════════════════════════════════
-//  HEADER
-// ═══════════════════════════════════════════════════════
-function actualizarHeader() {
-  if (!config) return;
-  document.getElementById('header-tema').textContent = config.tema || 'Charla de 5 Min';
-  document.getElementById('header-sub').textContent  =
-    `${formatearFecha(config.fecha)} · ${config.sede} · ${config.capacitador}`;
-}
-
-// ═══════════════════════════════════════════════════════
-//  ESCÁNER
-// ═══════════════════════════════════════════════════════
+// ── Escáner ──
 async function iniciarEscaner() {
+  document.getElementById('scanner-status').textContent = '⏳ Activando cámara...';
+  document.getElementById('btn-camara').disabled = true;
   try {
     await Scanner.iniciar('video-scanner', procesarDNI);
     camaraActiva = true;
     document.getElementById('btn-camara').textContent = '⏸ Pausar';
-    document.getElementById('scanner-status').textContent = '📷 Apunte el fotocheck a la cámara...';
-  } catch (err) {
+    document.getElementById('btn-camara').disabled   = false;
+    document.getElementById('scanner-status').textContent = '📷 Apunte el fotocheck...';
+  } catch(err) {
     camaraActiva = false;
     document.getElementById('scanner-status').textContent = '❌ ' + err.message;
     document.getElementById('btn-camara').textContent = '▶ Iniciar';
-    mostrarToast('Cámara no disponible. Use el campo DNI manual.', 'aviso', 5000);
+    document.getElementById('btn-camara').disabled = false;
+    mostrarToast('Use el campo DNI manual.', 'aviso', 4000);
   }
 }
 
 function toggleCamara() {
   if (camaraActiva) {
-    Scanner.pausar();
-    camaraActiva = false;
+    Scanner.pausar(); camaraActiva = false;
     document.getElementById('btn-camara').textContent = '▶ Reanudar';
-    document.getElementById('scanner-status').textContent = '⏸ Cámara pausada';
+    document.getElementById('scanner-status').textContent = '⏸ Pausado';
   } else {
-    Scanner.reanudar();
-    camaraActiva = true;
+    Scanner.reanudar(); camaraActiva = true;
     document.getElementById('btn-camara').textContent = '⏸ Pausar';
-    document.getElementById('scanner-status').textContent = '📷 Apunte el fotocheck a la cámara...';
+    document.getElementById('scanner-status').textContent = '📷 Apunte el fotocheck...';
   }
 }
 
 async function cambiarCamara() {
   Scanner.detener();
-  camaraFacingMode = (camaraFacingMode === 'environment') ? 'user' : 'environment';
+  camaraFacingMode = camaraFacingMode === 'environment' ? 'user' : 'environment';
   await iniciarEscaner();
 }
 
-// ═══════════════════════════════════════════════════════
-//  PROCESAMIENTO DE DNI (desde escáner, USB o manual)
-// ═══════════════════════════════════════════════════════
+// ── Procesar DNI ──
 async function procesarDNI(dni) {
+  if (procesando) return;
   dni = String(dni).trim();
+  if (!dni || dni.length < 6) return;
 
-  // Verificar duplicado
-  const duplicado = await DB.asistencias.esDuplicado(charlaId, dni);
-  if (duplicado) {
-    const existente = asistentes.find(a => a.dni === dni);
-    const hora = existente ? formatearHora(existente.horaRegistro) : '';
-    mostrarResultado({
-      tipo: 'advertencia',
-      icono: '⚠️',
-      titulo: 'Ya registrado',
-      mensaje: (existente ? existente.nombre : dni) + ' ya fue registrado a las ' + hora
-    });
-    mostrarToast('Este trabajador ya está registrado', 'aviso');
-    return;
-  }
-
-  // Buscar en lista maestra
-  const trabajador = await DB.personal.buscarDNI(dni);
-  if (trabajador) {
-    trabajadorPendiente = { ...trabajador };
-    procesarRegistro(trabajadorPendiente);
-  } else {
-    // No encontrado — preguntar si registrar manual
-    trabajadorPendiente = { dni, nombre: '', empresa: 'APTIM / SS.GG', cargo: '' };
-    document.getElementById('modal-dni-desconocido').textContent = dni;
-    document.getElementById('input-nombre-manual').value = '';
-    document.getElementById('input-empresa-manual').value = 'APTIM / SS.GG';
-    document.getElementById('input-cargo-manual').value = '';
-    document.getElementById('modal-manual').classList.add('visible');
-    Scanner.pausar();
-  }
-}
-
-// ═══════════════════════════════════════════════════════
-//  PROCESAR REGISTRO (mostrar firma o registrar directo)
-// ═══════════════════════════════════════════════════════
-function procesarRegistro(trabajador) {
-  const metodo = config.metodo || 'timestamp';
-
-  if (metodo === 'timestamp') {
-    // Registro directo sin firma
-    guardarAsistencia(trabajador, '__timestamp__');
-  } else if (metodo === 'firma') {
-    // Mostrar modal de firma
-    abrirModalFirma(trabajador, 'firma');
-  } else if (metodo === 'huella') {
-    // Mostrar modal de huella
-    abrirModalFirma(trabajador, 'huella');
-  }
-}
-
-// ═══════════════════════════════════════════════════════
-//  MODAL DE FIRMA
-// ═══════════════════════════════════════════════════════
-function abrirModalFirma(trabajador, tipo) {
+  const ahora = Date.now();
+  if (dni === ultimoDNIescaneado && (ahora - ultimoTiempoEscaneo) < 3000) return;
+  ultimoDNIescaneado  = dni;
+  ultimoTiempoEscaneo = ahora;
+  procesando = true;
   Scanner.pausar();
-  document.getElementById('modal-nombre').textContent  = trabajador.nombre || 'TRABAJADOR MANUAL';
-  document.getElementById('modal-detalle').textContent =
-    `DNI: ${trabajador.dni} · ${trabajador.cargo || ''} · ${trabajador.empresa || ''}`;
 
-  const wrapFirma  = document.getElementById('wrap-firma-modal');
-  const wrapHuella = document.getElementById('wrap-huella-modal');
-  const btnConf    = document.getElementById('btn-confirmar-firma');
+  try {
+    // Verificar duplicado en lista local
+    const yaEnLista = asistentes.find(a => a.dni === dni);
+    if (yaEnLista) {
+      mostrarResultado({ tipo:'advertencia', icono:'⚠️', titulo:'Ya registrado', mensaje: yaEnLista.nombre + ' — ' + formatearHora(yaEnLista.horaRegistro) });
+      setTimeout(() => { procesando = false; Scanner.reanudar(); document.getElementById('scanner-status').textContent = '📷 Apunte el fotocheck...'; }, 2000);
+      return;
+    }
 
-  if (tipo === 'firma') {
-    wrapFirma.classList.remove('oculto');
-    wrapHuella.classList.add('oculto');
-    btnConf.textContent = '✅ Confirmar Firma';
+    // Buscar en memoria
+    let trabajador = listaPersonalMemoria.find(p => String(p.dni) === dni) || null;
+    if (!trabajador) {
+      try {
+        trabajador = await DB.personal.buscarDNI(dni);
+        if (trabajador) listaPersonalMemoria.push(trabajador);
+      } catch(e) { console.warn('Error Firestore:', e.message); }
+    }
 
-    // Inicializar pad de firma
-    setTimeout(() => {
-      Firma.limpiar('canvas-firma-modal');
-      document.getElementById('area-firma-modal').classList.remove('tiene-firma');
-      Firma.init('canvas-firma-modal', {
-        altura: 130,
-        onFirma: () => {
-          document.getElementById('area-firma-modal').classList.add('tiene-firma');
-        },
-        onLimpiar: () => {
-          document.getElementById('area-firma-modal').classList.remove('tiene-firma');
-        }
-      });
-    }, 100);
-
-  } else if (tipo === 'huella') {
-    wrapFirma.classList.add('oculto');
-    wrapHuella.classList.remove('oculto');
-    btnConf.textContent = '✅ Confirmar con Huella';
-    document.getElementById('estado-huella-modal').textContent = 'Presione el botón para registrar la huella';
-    document.getElementById('btn-huella-modal').disabled = false;
-    document.getElementById('btn-huella-modal').textContent = '👆 Colocar Huella Digital';
-    btnConf.dataset.huellaOk = 'false';
+    if (trabajador) {
+      procesarRegistro({ ...trabajador });
+    } else {
+      procesando = false;
+      trabajadorPendiente = { dni, nombre:'', empresa:'APTIM / SS.GG', cargo:'' };
+      document.getElementById('modal-dni-desconocido').textContent = dni;
+      document.getElementById('input-nombre-manual').value  = '';
+      document.getElementById('input-empresa-manual').value = 'APTIM / SS.GG';
+      document.getElementById('input-cargo-manual').value   = '';
+      document.getElementById('modal-manual').classList.add('visible');
+    }
+  } catch(e) {
+    procesando = false; Scanner.reanudar();
+    mostrarToast('Error: ' + e.message, 'error', 3000);
   }
+}
 
+function procesarRegistro(trabajador) {
+  const metodo = document.querySelector('input[name="metodo"]:checked').value;
+  if (metodo === 'timestamp') {
+    guardarAsistencia(trabajador, '__timestamp__');
+  } else {
+    trabajadorPendiente = trabajador;
+    abrirModalFirma(trabajador);
+  }
+}
+
+// ── Modal Firma ──
+function abrirModalFirma(trabajador) {
+  trabajadorPendiente = trabajador;
+  document.getElementById('modal-nombre').textContent  = trabajador.nombre || 'TRABAJADOR';
+  document.getElementById('modal-detalle').textContent = 'DNI: ' + trabajador.dni + ' · ' + (trabajador.cargo||'');
+  document.getElementById('area-firma-modal').classList.remove('tiene-firma');
+  setTimeout(() => {
+    Firma.limpiar('canvas-firma-modal');
+    Firma.init('canvas-firma-modal', {
+      altura: 130,
+      onFirma: () => document.getElementById('area-firma-modal').classList.add('tiene-firma'),
+      onLimpiar: () => document.getElementById('area-firma-modal').classList.remove('tiene-firma')
+    });
+  }, 100);
   document.getElementById('modal-firma').classList.add('visible');
 }
 
@@ -504,64 +451,46 @@ function limpiarFirmaModal() {
   document.getElementById('area-firma-modal').classList.remove('tiene-firma');
 }
 
-async function capturarHuellaModal() {
-  const btn    = document.getElementById('btn-huella-modal');
-  const estado = document.getElementById('estado-huella-modal');
-  const btnConf = document.getElementById('btn-confirmar-firma');
-  btn.disabled = true;
-  estado.textContent = '⏳ Esperando huella...';
-  estado.style.color = '#6b7280';
-
-  try {
-    await Firma.registrarHuella(trabajadorPendiente.dni);
-    estado.textContent = '✅ Huella registrada correctamente';
-    estado.style.color = '#16a34a';
-    btn.textContent    = '✅ Huella Capturada';
-    btnConf.dataset.huellaOk = 'true';
-  } catch (err) {
-    estado.textContent = '❌ ' + err.message;
-    estado.style.color = '#dc2626';
-    btn.disabled = false;
-  }
-}
-
 function confirmarFirma() {
-  const metodo = config.metodo || 'timestamp';
-  let firmaData = null;
-
-  if (metodo === 'firma') {
-    if (!Firma.tieneFirma('canvas-firma-modal')) {
-      mostrarToast('Por favor firme antes de continuar', 'aviso');
-      return;
-    }
-    firmaData = Firma.obtenerDataURL('canvas-firma-modal');
-  } else if (metodo === 'huella') {
-    const btnConf = document.getElementById('btn-confirmar-firma');
-    if (btnConf.dataset.huellaOk !== 'true') {
-      mostrarToast('Registre la huella antes de continuar', 'aviso');
-      return;
-    }
-    firmaData = '__huella__';
+  if (!Firma.tieneFirma('canvas-firma-modal')) {
+    mostrarToast('Por favor firme antes de continuar', 'aviso'); return;
   }
-
+  const firmaData = Firma.obtenerDataURL('canvas-firma-modal');
   document.getElementById('modal-firma').classList.remove('visible');
+  procesando = false;
   guardarAsistencia(trabajadorPendiente, firmaData);
   Scanner.reanudar();
 }
 
 function cancelarFirma() {
   document.getElementById('modal-firma').classList.remove('visible');
-  trabajadorPendiente = null;
+  trabajadorPendiente = null; procesando = false;
   Scanner.reanudar();
+  document.getElementById('scanner-status').textContent = '📷 Apunte el fotocheck...';
   mostrarResultado(null);
 }
 
-// ═══════════════════════════════════════════════════════
-//  GUARDAR ASISTENCIA
-// ═══════════════════════════════════════════════════════
+// ── Guardar asistencia ──
 async function guardarAsistencia(trabajador, firmaData) {
+  // Si no hay charlaId aún, crear la charla en Firestore ahora (primer asistente)
+  if (!charlaId || charlaId === 'null') {
+    try {
+      charlaId = await DB.charlas.guardar({
+        estado: 'abierta',
+        totalAsistentes: 0,
+        inicio: new Date().toISOString()
+      });
+      sessionStorage.setItem('charla_id_activa', String(charlaId));
+    } catch(e) {
+      procesando = false;
+      Scanner.reanudar();
+      mostrarToast('⚠️ Error al conectar con Firestore. Verifique internet.', 'error', 5000);
+      return;
+    }
+  }
+
   const registro = {
-    charlaId,
+    charlaId:     String(charlaId),
     dni:          String(trabajador.dni),
     nombre:       trabajador.nombre || '',
     empresa:      trabajador.empresa || 'APTIM / SS.GG',
@@ -574,42 +503,29 @@ async function guardarAsistencia(trabajador, firmaData) {
   try {
     await DB.asistencias.registrar(registro);
     asistentes.push(registro);
-
-    // Actualizar charla en BD
-    await DB.charlas.actualizar({
-      ...config,
-      id: charlaId,
-      estado: 'abierta',
-      totalAsistentes: asistentes.length
-    });
-
+    await DB.charlas.actualizar({ id: String(charlaId), estado:'abierta', totalAsistentes: asistentes.length });
     actualizarTabla();
     actualizarStats();
-    mostrarResultado({
-      tipo: 'exito',
-      icono: '✅',
-      titulo: trabajador.nombre || 'Trabajador',
-      mensaje: trabajador.cargo + ' · ' + formatearHora(registro.horaRegistro)
-    });
-
-    mostrarToast(`${trabajador.nombre || 'Trabajador'} registrado`, 'exito', 2000);
-
-    // Notificar nueva página cada 20
-    if (asistentes.length % 20 === 0) {
-      mostrarToast(`📄 Página ${asistentes.length / 20} completa — nueva hoja del formato`, 'info', 4000);
-    }
-
-  } catch (err) {
+    const nom = (trabajador.nombre||'Trabajador').split(' ').slice(0,2).join(' ');
+    document.getElementById('scanner-status').textContent = nom + ' — ' + formatearHora(registro.horaRegistro);
+    mostrarResultado({ tipo:'exito', icono:'✅', titulo: trabajador.nombre||'Trabajador', mensaje: (trabajador.cargo||'') + ' · ' + formatearHora(registro.horaRegistro) });
+    mostrarFlash(trabajador.nombre || 'Trabajador');
+    emitirPitido();
+    setTimeout(() => {
+      if (procesando) procesando = false;
+      Scanner.reanudar();
+      document.getElementById('scanner-status').textContent = '📷 Apunte el fotocheck...';
+    }, 1500);
+  } catch(err) {
+    procesando = false; Scanner.reanudar();
     mostrarToast('Error al guardar: ' + err.message, 'error');
   }
 }
 
-// ═══════════════════════════════════════════════════════
-//  REGISTRO MANUAL (trabajador no encontrado)
-// ═══════════════════════════════════════════════════════
+// ── Modal manual ──
 function cerrarModalManual() {
   document.getElementById('modal-manual').classList.remove('visible');
-  trabajadorPendiente = null;
+  trabajadorPendiente = null; procesando = false;
   Scanner.reanudar();
 }
 
@@ -617,44 +533,36 @@ function registrarManual() {
   const nombre  = document.getElementById('input-nombre-manual').value.trim().toUpperCase();
   const empresa = document.getElementById('input-empresa-manual').value.trim();
   const cargo   = document.getElementById('input-cargo-manual').value.trim();
-
-  if (!nombre) {
-    mostrarToast('El nombre es obligatorio', 'aviso');
-    return;
-  }
-
+  if (!nombre) { mostrarToast('El nombre es obligatorio', 'aviso'); return; }
   trabajadorPendiente.nombre  = nombre;
   trabajadorPendiente.empresa = empresa || 'APTIM / SS.GG';
   trabajadorPendiente.cargo   = cargo;
-
   document.getElementById('modal-manual').classList.remove('visible');
   procesarRegistro(trabajadorPendiente);
 }
 
-// ═══════════════════════════════════════════════════════
-//  BÚSQUEDA MANUAL
-// ═══════════════════════════════════════════════════════
+// ── Búsqueda ──
 let timerBusqueda = null;
-async function buscarTrabajador(texto) {
+function buscarTrabajador(texto) {
   clearTimeout(timerBusqueda);
   if (!texto || texto.length < 2) {
-    document.getElementById('resultados-busqueda').classList.remove('visible');
-    return;
+    document.getElementById('resultados-busqueda').classList.remove('visible'); return;
   }
-  timerBusqueda = setTimeout(async () => {
-    const resultados = await DB.personal.buscarNombre(texto);
-    const contenedor = document.getElementById('resultados-busqueda');
-    if (!resultados.length) {
-      contenedor.innerHTML = `<div class="resultado-item" style="color:#9ca3af;">No se encontraron resultados</div>`;
-    } else {
-      contenedor.innerHTML = resultados.slice(0, 8).map(p => `
-        <div class="resultado-item" onclick="seleccionarDeBusqueda('${p.dni}')">
-          <div class="resultado-nombre">${p.nombre}</div>
-          <div class="resultado-detalle">DNI: ${p.dni} · ${p.cargo}</div>
-        </div>`).join('');
-    }
-    contenedor.classList.add('visible');
-  }, 300);
+  timerBusqueda = setTimeout(() => {
+    const t = texto.toLowerCase();
+    const res = listaPersonalMemoria.filter(p =>
+      p.nombre.toLowerCase().includes(t) || String(p.dni).includes(t)
+    );
+    const cont = document.getElementById('resultados-busqueda');
+    cont.innerHTML = !res.length
+      ? '<div class="resultado-item" style="color:#9ca3af;">Sin resultados</div>'
+      : res.slice(0,8).map(p => `
+          <div class="resultado-item" onclick="seleccionarDeBusqueda('${p.dni}')">
+            <div class="resultado-nombre">${p.nombre}</div>
+            <div class="resultado-detalle">DNI: ${p.dni} · ${p.cargo}</div>
+          </div>`).join('');
+    cont.classList.add('visible');
+  }, 200);
 }
 
 function seleccionarDeBusqueda(dni) {
@@ -664,211 +572,155 @@ function seleccionarDeBusqueda(dni) {
 }
 
 function teclasBusqueda(e) {
-  if (e.key === 'Escape') {
-    document.getElementById('resultados-busqueda').classList.remove('visible');
-  }
+  if (e.key === 'Escape') document.getElementById('resultados-busqueda').classList.remove('visible');
 }
 
 function teclaDNI(e) {
-  if (e.key === 'Enter') {
-    e.preventDefault();
-    registrarDesdeDNI();
-  }
+  if (e.key === 'Enter') { e.preventDefault(); registrarDesdeDNI(); }
 }
 
 function registrarDesdeDNI() {
-  const val = document.getElementById('input-dni-directo').value.trim().replace(/\D/g, '');
+  const val = document.getElementById('input-dni-directo').value.trim().replace(/\D/g,'');
   if (!val) return;
   document.getElementById('input-dni-directo').value = '';
   procesarDNI(val);
 }
 
-// ═══════════════════════════════════════════════════════
-//  TARJETA DE RESULTADO
-// ═══════════════════════════════════════════════════════
-function mostrarResultado(datos) {
-  const el = document.getElementById('resultado-scan');
-  if (!datos) { el.style.display = 'none'; return; }
-
-  const clases = { exito: '', error: 'error-card', advertencia: 'advertencia-card' };
-  el.innerHTML = `
-    <div class="trabajador-card ${clases[datos.tipo] || ''}">
-      <div class="trabajador-avatar">${datos.icono}</div>
-      <div class="trabajador-info">
-        <h3>${datos.titulo}</h3>
-        <p>${datos.mensaje}</p>
-      </div>
-    </div>`;
-  el.style.display = 'block';
-
-  // Auto-ocultar después de 4s
-  clearTimeout(el._timer);
-  el._timer = setTimeout(() => { el.style.display = 'none'; }, 4000);
-}
-
-// ═══════════════════════════════════════════════════════
-//  ACTUALIZAR TABLA DE ASISTENTES
-// ═══════════════════════════════════════════════════════
+// ── UI helpers ──
 function actualizarTabla() {
   const tbody = document.getElementById('tbody-asistentes');
   if (!asistentes.length) {
-    tbody.innerHTML = `
-      <tr id="fila-vacia">
-        <td colspan="5" style="text-align:center; color:#9ca3af; padding:30px; font-size:0.85rem;">
-          📋 Esperando primer registro...
-        </td>
-      </tr>`;
+    tbody.innerHTML = '<tr id="fila-vacia"><td colspan="4" style="text-align:center;color:#9ca3af;padding:30px;font-size:0.85rem;">📋 Esperando primer registro...</td></tr>';
     return;
   }
-
-  tbody.innerHTML = asistentes.map((a, i) => {
-    const firmaIcon = a.firma === '__timestamp__' ? '<span class="badge-solo-scan">⏱</span>'
-      : a.firma === '__huella__' ? '<span class="badge-firma-ok">👆</span>'
-      : a.firma ? '<span class="badge-firma-ok">✍️</span>'
-      : '<span class="badge-solo-scan">—</span>';
-
-    // Resaltar inicio de nueva página cada 20
-    const esInicioHoja = (i > 0 && i % 20 === 0);
-    const estiloFila   = esInicioHoja ? 'border-top:3px solid #3b82f6;' : '';
-
-    return `
-      <tr style="${estiloFila}">
-        <td style="font-weight:700; color:#1a3a5c;">${a.orden}</td>
-        <td style="font-size:0.82rem;">${a.nombre}</td>
-        <td style="font-size:0.82rem;">${a.dni}</td>
-        <td><span class="badge-hora">${formatearHora(a.horaRegistro)}</span></td>
-        <td style="text-align:center;">${firmaIcon}</td>
-      </tr>`;
+  tbody.innerHTML = asistentes.map(a => {
+    const firmaIcon = a.firma === '__timestamp__' ? '<span style="color:#6b7280;font-size:0.75rem;">⏱</span>'
+      : a.firma ? '<span style="color:#16a34a;">✍️</span>' : '—';
+    return `<tr>
+      <td style="font-weight:700;color:#1a3a5c;">${a.orden}</td>
+      <td style="font-size:0.78rem;">${a.nombre}</td>
+      <td><span class="badge-hora">${formatearHora(a.horaRegistro)}</span></td>
+      <td style="text-align:center;">${firmaIcon}</td>
+    </tr>`;
   }).join('');
-
-  // Auto-scroll al último
-  const wrap = document.getElementById('tabla-wrap');
-  wrap.scrollTop = wrap.scrollHeight;
+  const wrap = document.getElementById('tbody-asistentes').closest('div');
+  if (wrap) wrap.scrollTop = wrap.scrollHeight;
 }
 
-// ═══════════════════════════════════════════════════════
-//  ESTADÍSTICAS
-// ═══════════════════════════════════════════════════════
 function actualizarStats() {
-  const total     = asistentes.length;
-  const pagActual = paginaActual(total);
-  const pagTotal  = calcularPaginas(total);
-
+  const total = asistentes.length;
+  const pag   = Math.ceil(total/20) || 1;
   document.getElementById('stat-registrados').textContent   = total;
-  document.getElementById('stat-pagina').textContent        = pagActual;
-  document.getElementById('stat-total-paginas').textContent = pagTotal;
-  document.getElementById('indicador-pagina').textContent   = `Pág ${pagActual} de ${pagTotal}`;
-
-  // Mostrar nota de nueva página
-  const nota = document.getElementById('nota-nueva-pagina');
-  nota.style.display = (total > 0 && total % 20 !== 0) ? 'block' : 'none';
+  document.getElementById('stat-pagina').textContent        = pag;
+  document.getElementById('stat-total-paginas').textContent = pag;
+  document.getElementById('indicador-pagina').textContent   = 'Pág ' + pag + ' de ' + pag;
 }
 
-// ═══════════════════════════════════════════════════════
-//  CIERRE Y GENERACIÓN DE PDF
-// ═══════════════════════════════════════════════════════
-function confirmarCierre() {
+function mostrarResultado(datos) {
+  const el = document.getElementById('resultado-scan');
+  if (!datos) { el.style.display = 'none'; return; }
+  const clases = { exito:'', error:'error-card', advertencia:'advertencia-card' };
+  el.innerHTML = `<div class="trabajador-card ${clases[datos.tipo]||''}">
+    <div class="trabajador-avatar">${datos.icono}</div>
+    <div class="trabajador-info"><h3>${datos.titulo}</h3><p>${datos.mensaje}</p></div>
+  </div>`;
+  el.style.display = 'block';
+  clearTimeout(el._t);
+  el._t = setTimeout(() => { el.style.display = 'none'; }, 4000);
+}
+
+function mostrarToast(msg, tipo, dur) {
+  const ic = { exito:'✅', error:'❌', aviso:'⚠️', info:'ℹ️' };
+  const c  = document.getElementById('toast-container');
+  const el = document.createElement('div');
+  el.className = 'toast ' + (tipo||'info');
+  el.innerHTML = '<span class="toast-icono">' + (ic[tipo]||'ℹ️') + '</span><span>' + msg + '</span>';
+  c.appendChild(el);
+  setTimeout(() => el.remove(), dur || 3500);
+}
+
+// ── Continuar ──
+function continuar() {
   if (!asistentes.length) {
-    mostrarToast('No hay asistentes registrados', 'aviso');
-    return;
+    mostrarToast('Registre al menos 1 asistente antes de continuar', 'aviso', 4000); return;
   }
-
-  const resumen = document.getElementById('resumen-cierre');
-  resumen.innerHTML = `
-    <b>Tema:</b> ${config.tema}<br>
-    <b>Fecha:</b> ${formatearFecha(config.fecha)}<br>
-    <b>Sede:</b> ${config.sede}<br>
-    <b>Capacitador:</b> ${config.capacitador}<br>
-    <b>Total asistentes:</b> ${asistentes.length} persona(s)<br>
-    <b>Páginas del formato:</b> ${calcularPaginas(asistentes.length)}<br>
-    <b>Correos de envío:</b> ${config.correos.join(', ')}
-  `;
-  document.getElementById('modal-cierre').classList.add('visible');
-}
-
-function cerrarModalCierre() {
-  document.getElementById('modal-cierre').classList.remove('visible');
-}
-
-async function cerrarYGenerarPDF() {
-  cerrarModalCierre();
+  const metodo = document.querySelector('input[name="metodo"]:checked').value;
+  sessionStorage.setItem('registro_metodo', metodo);
   Scanner.detener();
-
-  // Mostrar overlay de carga
-  const overlay = document.getElementById('overlay-carga');
-  overlay.classList.add('visible');
-  document.getElementById('texto-carga').textContent    = 'Generando PDF...';
-  document.getElementById('subtexto-carga').textContent = 'Esto puede tomar unos segundos';
-
-  try {
-    // Marcar charla como cerrada
-    await DB.charlas.actualizar({
-      ...config,
-      id: charlaId,
-      estado: 'cerrada',
-      totalAsistentes: asistentes.length,
-      fechaCierre: horaAhora()
-    });
-
-    // Generar PDF
-    document.getElementById('texto-carga').textContent = 'Construyendo formato...';
-    const pdfBlob = await GenerarPDF.crear(config, asistentes);
-
-    // Enviar por correo
-    document.getElementById('texto-carga').textContent    = 'Enviando por correo...';
-    document.getElementById('subtexto-carga').textContent = config.correos.join(', ');
-    const nombrePDF = nombreArchivoPDF(config);
-
-    await Correo.enviar({
-      destinatarios: config.correos,
-      asunto: `Charla de 5 Min — ${config.tema} — ${formatearFecha(config.fecha)}`,
-      cuerpo: `
-        Se adjunta el registro de asistencia de la charla del día ${formatearFecha(config.fecha)}.<br>
-        <b>Tema:</b> ${config.tema}<br>
-        <b>Sede:</b> ${config.sede}<br>
-        <b>Capacitador:</b> ${config.capacitador}<br>
-        <b>Total asistentes:</b> ${asistentes.length}<br>
-      `,
-      pdfBlob,
-      nombreArchivo: nombrePDF
-    });
-
-    // Descargar PDF en el dispositivo
-    GenerarPDF.descargar(pdfBlob, nombrePDF);
-
-    overlay.classList.remove('visible');
-    limpiarConfigCharla();
-    mostrarToast('¡PDF generado y enviado correctamente!', 'exito', 5000);
-
-    setTimeout(() => window.location.href = 'historial.html', 2000);
-
-  } catch (err) {
-    overlay.classList.remove('visible');
-    console.error(err);
-    mostrarToast('Error al generar PDF: ' + err.message, 'error', 6000);
-
-    // Ofrecer descarga local aunque falle el correo
-    if (err.tipoPDF) {
-      mostrarToast('PDF generado. No se pudo enviar por correo.', 'aviso', 5000);
-    }
-  }
+  window.location.href = 'cierre.html';
 }
 </script>
-
-<!-- ═══ CSS EXTRA PARA ESTA PÁGINA ═══ -->
-<style>
-  #overlay-carga { display: none; }
-  #overlay-carga.visible { display: flex; }
-</style>
-
 
 <script>
 if ('serviceWorker' in navigator) {
-  window.addEventListener('load', () => {
-    navigator.serviceWorker.register('./service-worker.js')
-      .catch(err => console.warn('SW error:', err));
-  });
+  navigator.serviceWorker.register('./service-worker.js').catch(() => {});
 }
 </script>
+
+<!-- Audio Context para pitido -->
+<script>
+let audioContext = null;
+let audioContextReady = false;
+
+function initAudioContext() {
+  if (audioContextReady) return;
+  try {
+    audioContext = new (window.AudioContext || window.webkitAudioContext)();
+    audioContextReady = true;
+  } catch (e) { /* silencioso */ }
+}
+
+function emitirPitido() {
+  if (!audioContextReady || !audioContext) return;
+  try {
+    const oscillator = audioContext.createOscillator();
+    const gainNode = audioContext.createGain();
+    oscillator.connect(gainNode);
+    gainNode.connect(audioContext.destination);
+    oscillator.type = 'sine';
+    oscillator.frequency.value = 880;
+    const now = audioContext.currentTime;
+    gainNode.gain.setValueAtTime(0, now);
+    gainNode.gain.linearRampToValueAtTime(0.3, now + 0.01);
+    gainNode.gain.linearRampToValueAtTime(0, now + 0.12);
+    oscillator.start(now);
+    oscillator.stop(now + 0.12);
+  } catch (e) { /* silencioso */ }
+}
+
+document.addEventListener('click', initAudioContext, { once: true });
+document.addEventListener('touchstart', initAudioContext, { once: true });
+</script>
+
+<!-- Flash de registro -->
+<script>
+function mostrarFlash(nombreCompleto) {
+  const partes = nombreCompleto.trim().split(/\s+/);
+  const displayName = partes.length >= 2
+    ? partes[0] + ' ' + partes[partes.length > 2 ? Math.floor(partes.length / 2) : 1]
+    : partes[0];
+
+  const flash = document.getElementById('registro-flash');
+  const flashNombre = document.getElementById('flash-nombre');
+  if (!flash || !flashNombre) return;
+
+  flashNombre.textContent = displayName;
+  flash.style.display = 'flex';
+  flash.offsetHeight; // forzar reflow
+  flash.classList.add('visible');
+  flash.classList.remove('fade-out');
+
+  setTimeout(() => {
+    flash.classList.add('fade-out');
+    flash.classList.remove('visible');
+    setTimeout(() => { flash.style.display = 'none'; }, 200);
+  }, 1500);
+}
+</script>
+
+<footer class="app-footer">
+  Creado por <strong>AR Tecnology</strong> · Industrial engineering software
+</footer>
+
 </body>
 </html>

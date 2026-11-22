@@ -1,372 +1,224 @@
 /**
- * pdf.js
- * Generación del PDF usando imagen del formato como fondo
- * Replica exacta de APTIMP-QA-FM-000030 Rev.8
- * Usa jsPDF cargado desde CDN (incluido en el HTML que lo invoca)
- * APTIM PERÚ S.A.C.
+ * pdf.js v8 FINAL — coordenadas verificadas visualmente
+ * PDF: 842 x 595 pts (formato_v2.pdf)
+ * APTIM PERU S.A.C.
  */
 
-// jsPDF se carga dinámicamente si no está disponible
 const GenerarPDF = (() => {
 
-  // ─────────────────────────────────────────────
-  //  Cargar jsPDF desde CDN si no está cargado
-  // ─────────────────────────────────────────────
-  function cargarJsPDF() {
+  function cargarPdfLib() {
     return new Promise((resolve, reject) => {
-      if (window.jspdf && window.jspdf.jsPDF) { resolve(window.jspdf.jsPDF); return; }
-      if (window.jsPDF) { resolve(window.jsPDF); return; }
-      const script = document.createElement('script');
-      script.src = 'https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js';
-      script.onload = () => {
-        const J = (window.jspdf && window.jspdf.jsPDF) || window.jsPDF;
-        if (J) resolve(J); else reject(new Error('jsPDF no se pudo cargar'));
-      };
-      script.onerror = () => reject(new Error('Error al cargar jsPDF'));
-      document.head.appendChild(script);
+      if (window.PDFLib) { resolve(window.PDFLib); return; }
+      const s = document.createElement('script');
+      s.src = 'js/pdf-lib.min.js';
+      s.onload = () => window.PDFLib ? resolve(window.PDFLib) : reject(new Error('pdf-lib no cargo'));
+      s.onerror = () => reject(new Error('No se pudo cargar pdf-lib'));
+      document.head.appendChild(s);
     });
   }
 
-  // ─────────────────────────────────────────────
-  //  Cargar imagen del formato como base64
-  // ─────────────────────────────────────────────
-  function cargarImagenBase64(url) {
-    return new Promise((resolve, reject) => {
-      const img = new Image();
-      img.crossOrigin = 'anonymous';
-      img.onload = () => {
-        const canvas = document.createElement('canvas');
-        canvas.width  = img.naturalWidth;
-        canvas.height = img.naturalHeight;
-        const ctx = canvas.getContext('2d');
-        ctx.drawImage(img, 0, 0);
-        resolve({ dataURL: canvas.toDataURL('image/jpeg', 0.92), w: img.naturalWidth, h: img.naturalHeight });
-      };
-      img.onerror = () => reject(new Error('No se pudo cargar la imagen del formato'));
-      img.src = url + '?t=' + Date.now();
-    });
+  async function cargarPDFBase() {
+    const resp = await fetch('assets/formato_v2.pdf');
+    if (!resp.ok) throw new Error('No se pudo cargar el formato base');
+    return await resp.arrayBuffer();
+  }
+
+  function dataURLaBytes(dataURL) {
+    const base64 = dataURL.split(',')[1];
+    const bin    = atob(base64);
+    const bytes  = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    return bytes;
   }
 
   // ─────────────────────────────────────────────
-  //  Dimensiones del formato en el PDF (A4 landscape)
-  //  A4: 297mm x 210mm
-  //  El formato original está en landscape
+  //  PDF: 842 x 595 pts
+  //  pdf-lib: y desde ABAJO = 595 - ytop_pymupdf
+  //  Coordenadas verificadas visualmente
   // ─────────────────────────────────────────────
-  const PDF_W = 297;   // mm ancho  (A4 landscape)
-  const PDF_H = 210;   // mm alto   (A4 landscape)
+  const PH = 595;
 
-  // Coordenadas de los campos en el PDF (en mm)
-  // Calibradas sobre el formato APTIMP-QA-FM-000030
-  // Origen (0,0) = esquina superior izquierda de la página
-  const COORDS = {
-    // Fila revisión / fecha aprobación (fila 2 del Excel)
-    revision:        { x: 231, y: 10.5, size: 7 },
-    fechaAprobacion: { x: 250, y: 10.5, size: 7 },
+  // Coordenadas ytop (desde arriba, pymupdf) — verificadas
+  const YT = {
+    sede:         133.3,  // fila de datos sede/fecha/horas
+    checkboxes:   133.3,  // misma fila que datos
+    tema:         150.0,  // fila tema
+    capacitador:  181.5,  // fila capacitador
+    tablaInicio:  209.0,  // primera fila de datos tabla
+    tablaEspaciado: 15.4, // alto de cada fila
+    pagina:       551.8,  // fila "Documento Matriz"
+  };
 
-    // Datos del empleador (fila 6 Excel)
-    nroTrabajadores: { x: 270, y: 38, size: 7 },
-
-    // Datos del entrenamiento (fila 8 Excel)
-    sede:   { x: 12,  y: 55, size: 8 },
-    fecha:  { x: 68,  y: 55, size: 8 },
-    horas:  { x: 120, y: 55, size: 8 },
-
-    // Checkboxes tipo actividad (fila 8 Excel, celdas H-P)
-    chkInduccion:   { x: 138, y: 55 },
-    chkCapacitacion:{ x: 165, y: 55 },
-    chkEntrenamiento:{ x:193, y: 55 },
-    chkSimulacro:   { x: 225, y: 55 },
-    chkOtros:       { x: 255, y: 55 },
-    txtOtros:       { x: 261, y: 55, size: 7 },
-
-    // Tema (fila 9 Excel)
-    tema: { x: 12, y: 66, size: 8 },
-
-    // Nombre del capacitador (fila 12 Excel, "Nombre y Firma de capacitador")
-    nombreCapacitador: { x: 160, y: 74, size: 7.5 },
-
-    // Firma del capacitador (imagen)
-    firmaCapacitador: { x: 210, y: 64, w: 50, h: 16 },
-
-    // Tabla de asistentes — primera fila de datos (fila 14 Excel)
-    tablaInicioY: 88,
-    tablaAltoFila: 8.5,
-
-    // Columnas de la tabla
-    colItem:    { x: 5,   w: 9  },
-    colNombre:  { x: 14,  w: 68 },
-    colDNI:     { x: 82,  w: 22 },
-    colEmpresa: { x: 104, w: 32 },
-    colCargo:   { x: 136, w: 34 },
-    colFirma:   { x: 170, w: 55 },
-    colObs:     { x: 225, w: 35 },  // Observaciones (vacío)
-
-    // Pie de página — registro
-    pieNombre:  { x: 12,  y: 195, size: 7 },
-    pieCargo:   { x: 70,  y: 195, size: 7 },
-    pieFecha:   { x: 120, y: 195, size: 7 },
-    piePagina:  { x: 252, y: 200, size: 7 },
+  // Columnas tabla
+  const COL = {
+    item:    65,
+    nombre:  115,
+    dni:     271,
+    empresa: 324,
+    cargo:   437,
+    firma:   580,
   };
 
   // ─────────────────────────────────────────────
-  //  CREAR PDF COMPLETO
+  //  CREAR PDF
   // ─────────────────────────────────────────────
   async function crear(charlaConfig, asistentes) {
-    const jsPDF = await cargarJsPDF();
+    const PDFLib = await cargarPdfLib();
+    const { PDFDocument, rgb, StandardFonts } = PDFLib;
 
-    // Cargar imagen del formato
-    let formatoImg = null;
-    try {
-      formatoImg = await cargarImagenBase64('assets/formato_base.png');
-    } catch (e) {
-      console.warn('No se pudo cargar imagen del formato, usando diseño básico:', e.message);
-    }
+    const baseBytes = await cargarPDFBase();
+    const porPagina = 20;
+    const totalPags = Math.ceil(asistentes.length / porPagina) || 1;
+    const negro     = rgb(0, 0, 0);
+    const gris      = rgb(0.3, 0.3, 0.3);
 
-    // Calcular número de páginas
-    const porPagina   = 20;
-    const totalPaginas = Math.ceil(asistentes.length / porPagina) || 1;
+    const plantilla = await PDFDocument.load(baseBytes);
+    const docFinal  = await PDFDocument.create();
+    const font      = await docFinal.embedFont(StandardFonts.Helvetica);
 
-    // Crear documento PDF A4 landscape
-    const doc = new jsPDF({ orientation: 'landscape', unit: 'mm', format: 'a4' });
-    doc.setFont('helvetica');
+    // Función helper para dibujar texto sin fondo blanco
+    const T = (page, texto, x, y, sz, color) => {
+      if (!texto) return;
+      try {
+        page.drawText(String(texto), {
+          x, y, size: sz || 8, font, color: color || negro,
+          // renderingMode 0 = texto relleno sin fondo opaco
+          renderingMode: 0
+        });
+      } catch { /* ignorar caracteres no soportados */ }
+    };
 
-    for (let pag = 0; pag < totalPaginas; pag++) {
-      if (pag > 0) doc.addPage();
+    for (let pag = 0; pag < totalPags; pag++) {
+      const [paginaBase] = await docFinal.copyPages(plantilla, [0]);
+      docFinal.addPage(paginaBase);
+      const page = docFinal.getPages()[pag];
 
       const inicio = pag * porPagina;
-      const fin    = Math.min(inicio + porPagina, asistentes.length);
-      const asistsPagina = asistentes.slice(inicio, fin);
+      const slice  = asistentes.slice(inicio, inicio + porPagina);
 
-      // ── Imagen del formato como fondo ──
-      if (formatoImg) {
-        doc.addImage(formatoImg.dataURL, 'JPEG', 0, 0, PDF_W, PDF_H);
-      } else {
-        dibujarFormatoBasico(doc);
+      // ── Escribir encabezado ──
+      // En pdf-lib: y = PH - ytop - sz*0.8 (baseline)
+      const yS = (ytop, sz) => PH - ytop - sz * 0.8;
+
+      T(page, charlaConfig.sede || 'PFLGN - PISCO', 59,  yS(YT.sede, 8), 8);
+      T(page, fmtFecha(charlaConfig.fecha),          188, yS(YT.sede, 8), 8);
+
+      if (charlaConfig.horas) {
+        const horasTexto = String(charlaConfig.horas).toUpperCase();
+        const horasW = horasTexto.length * 4.8;
+        const horasX = 285 + (33 - horasW) / 2 + 4;
+        T(page, horasTexto, Math.max(287, horasX), yS(YT.sede, 8), 8);
       }
 
-      // ── Llenar campos del encabezado ──
-      llenarEncabezado(doc, charlaConfig, pag + 1, totalPaginas);
-
-      // ── Llenar tabla de asistentes ──
-      llenarTabla(doc, asistsPagina, inicio);
-
-      // ── Pie de página ──
-      llenarPie(doc, charlaConfig, pag + 1, totalPaginas);
-    }
-
-    return doc.output('blob');
-  }
-
-  // ─────────────────────────────────────────────
-  //  Llenar encabezado del formato
-  // ─────────────────────────────────────────────
-  function llenarEncabezado(doc, cfg, pagActual, totalPags) {
-    doc.setTextColor(30, 30, 30);
-
-    // Sede y fecha
-    setTexto(doc, cfg.sede || 'PFLGN - PISCO', COORDS.sede);
-    setTexto(doc, formatearFechaPDF(cfg.fecha), COORDS.fecha);
-    if (cfg.horas) setTexto(doc, String(cfg.horas), COORDS.horas);
-
-    // Tema (puede ser largo — truncar si es necesario)
-    setTexto(doc, (cfg.tema || '').toUpperCase(), COORDS.tema);
-
-    // Tipo de actividad — marcar X en los checkboxes correctos
-    const tipos = cfg.tiposActividad || [];
-    doc.setFontSize(9);
-    doc.setTextColor(20, 20, 20);
-
-    if (tipos.some(t => t === 'Inducción'))
-      doc.text('X', COORDS.chkInduccion.x, COORDS.chkInduccion.y);
-    if (tipos.some(t => t === 'Capacitación'))
-      doc.text('X', COORDS.chkCapacitacion.x, COORDS.chkCapacitacion.y);
-    if (tipos.some(t => t === 'Entrenamiento'))
-      doc.text('X', COORDS.chkEntrenamiento.x, COORDS.chkEntrenamiento.y);
-    if (tipos.some(t => t === 'Simulacro de Emergencia'))
-      doc.text('X', COORDS.chkSimulacro.x, COORDS.chkSimulacro.y);
-    if (tipos.some(t => t.startsWith('Otros'))) {
-      doc.text('X', COORDS.chkOtros.x, COORDS.chkOtros.y);
-      const textoOtros = tipos.find(t => t.startsWith('Otros: '));
-      if (textoOtros) {
-        doc.setFontSize(COORDS.txtOtros.size);
-        doc.text(textoOtros.replace('Otros: ', ''), COORDS.txtOtros.x, COORDS.txtOtros.y);
+      // Checkboxes
+      const tipos = charlaConfig.tiposActividad || [];
+      const chkY  = yS(YT.checkboxes, 8);
+      if (tipos.some(t => t.includes('Induccion') || t.includes('Inducción')))
+        T(page, 'X', 320, chkY, 8);
+      if (tipos.some(t => t.includes('Capacitacion') || t.includes('Capacitación')))
+        T(page, 'X', 412, chkY, 8);
+      if (tipos.includes('Entrenamiento'))
+        T(page, 'X', 512, chkY, 8);
+      if (tipos.includes('Simulacro de Emergencia'))
+        T(page, 'X', 594, chkY, 8);
+      const otroTipo = tipos.find(t =>
+        !['Induccion','Inducción','Capacitacion','Capacitación',
+          'Entrenamiento','Simulacro de Emergencia'].includes(t)
+      );
+      if (otroTipo) {
+        T(page, 'X', 681, chkY, 8);
+        T(page, trunc(otroTipo.toUpperCase(), 8), 726, yS(YT.checkboxes, 7), 7);
       }
-    }
 
-    // Nombre del capacitador
-    doc.setFontSize(COORDS.nombreCapacitador.size);
-    doc.text(cfg.capacitador || '', COORDS.nombreCapacitador.x, COORDS.nombreCapacitador.y);
+      T(page, trunc((charlaConfig.tema||'').toUpperCase(), 45), 82, yS(YT.tema, 8), 8);
+      T(page, trunc(charlaConfig.capacitador||'', 38), 392, yS(YT.capacitador, 7), 7);
+      await dibujarImg(docFinal, page,
+        charlaConfig.firmaCapacitador,
+        620, PH - YT.capacitador - 13, 75, 12);
 
-    // Firma del capacitador (imagen PNG/JPG desde dataURL)
-    if (cfg.firmaCapacitador &&
-        cfg.firmaCapacitador !== '__timestamp__' &&
-        cfg.firmaCapacitador !== '__huella__') {
-      try {
-        const c = COORDS.firmaCapacitador;
-        doc.addImage(cfg.firmaCapacitador, 'PNG', c.x, c.y, c.w, c.h);
-      } catch { /* ignorar si falla la imagen */ }
-    }
-  }
+      // ── Tabla ──
+      for (let i = 0; i < slice.length; i++) {
+        const a    = slice[i];
+        const ytop = YT.tablaInicio + (i * YT.tablaEspaciado);
+        const y8   = yS(ytop, 7.5);
+        const y7   = yS(ytop, 7);
 
-  // ─────────────────────────────────────────────
-  //  Llenar tabla de asistentes
-  // ─────────────────────────────────────────────
-  function llenarTabla(doc, asistentes, offsetInicio) {
-    doc.setFontSize(7);
-    doc.setTextColor(20, 20, 20);
+        T(page, String(i + 1), COL.item, y8, 7.5);
 
-    asistentes.forEach((a, i) => {
-      const y = COORDS.tablaInicioY + (i * COORDS.tablaAltoFila) + 5.5;
+        // Nombre pegado a la derecha del número — desde x=84
+        const nombreTxt = trunc(a.nombre || '', 32);
+        T(page, nombreTxt, 84, y7, 7);
 
-      // Número de orden
-      doc.setFontSize(7);
-      doc.text(String(a.orden), COORDS.colItem.x + 2, y);
+        // DNI centrado
+        const dniTxt = String(a.dni || '');
+        const dniW   = dniTxt.length * 4.2;
+        T(page, dniTxt, 251 + (51 - dniW) / 2, y8, 7.5);
 
-      // Apellidos y Nombres (truncar si es muy largo)
-      const nombre = truncar(a.nombre || '', 38);
-      doc.setFontSize(7);
-      doc.text(nombre, COORDS.colNombre.x + 1, y);
+        T(page, trunc(a.empresa || 'APTIM / SS.GG', 14), COL.empresa, y7, 7);
 
-      // DNI
-      doc.text(String(a.dni || ''), COORDS.colDNI.x + 1, y);
+        // Cargo centrado
+        const cargoTxt = trunc(a.cargo || '', 17);
+        const cargoW   = cargoTxt.length * 4.2;
+        T(page, cargoTxt, 389 + (113 - cargoW) / 2, y7, 7);
 
-      // Empresa/Área
-      const empresa = truncar(a.empresa || 'APTIM / SS.GG', 18);
-      doc.text(empresa, COORDS.colEmpresa.x + 1, y);
-
-      // Cargo
-      const cargo = truncar(a.cargo || '', 20);
-      doc.text(cargo, COORDS.colCargo.x + 1, y);
-
-      // Firma del trabajador
-      if (a.firma && a.firma !== '__timestamp__' && a.firma !== '__huella__') {
-        try {
-          const fw = COORDS.colFirma.w - 4;
-          const fh = COORDS.tablaAltoFila - 1.5;
-          const fx = COORDS.colFirma.x + 2;
-          const fy = y - fh + 1.5;
-          doc.addImage(a.firma, 'PNG', fx, fy, fw, fh);
-        } catch { /* ignorar */ }
-      } else if (a.firma === '__timestamp__') {
-        doc.setFontSize(5.5);
-        doc.setTextColor(100, 100, 100);
-        doc.text(formatearHoraPDF(a.horaRegistro), COORDS.colFirma.x + 2, y);
-        doc.setTextColor(20, 20, 20);
-      } else if (a.firma === '__huella__') {
-        doc.setFontSize(6);
-        doc.text('HUELLA DIGITAL', COORDS.colFirma.x + 4, y);
+        if (a.firma && a.firma !== '__timestamp__' && a.firma !== '__huella__') {
+          await dibujarImg(docFinal, page, a.firma,
+            COL.firma + 2, PH - ytop - 12, 88, 11);
+        } else if (a.firma === '__timestamp__') {
+          T(page, fmtHora(a.horaRegistro), COL.firma + 4, y7, 6.5, gris);
+        } else if (a.firma === '__huella__') {
+          T(page, 'HUELLA', COL.firma + 4, y7, 6);
+        }
       }
-    });
-  }
 
-  // ─────────────────────────────────────────────
-  //  Llenar pie de página
-  // ─────────────────────────────────────────────
-  function llenarPie(doc, cfg, pagActual, totalPags) {
-    doc.setFontSize(COORDS.piePagina.size);
-    doc.setTextColor(30, 30, 30);
-
-    // Fecha en el registro
-    setTexto(doc, formatearFechaPDF(cfg.fecha), COORDS.pieFecha);
-
-    // Paginación
-    doc.text(
-      `Página ${pagActual} de ${totalPags}`,
-      COORDS.piePagina.x, COORDS.piePagina.y
-    );
-  }
-
-  // ─────────────────────────────────────────────
-  //  Formato de respaldo (sin imagen)
-  //  Se usa solo si no se puede cargar la imagen
-  // ─────────────────────────────────────────────
-  function dibujarFormatoBasico(doc) {
-    // Borde exterior
-    doc.setDrawColor(0);
-    doc.setLineWidth(0.3);
-    doc.rect(3, 3, PDF_W - 6, PDF_H - 6);
-
-    // Título
-    doc.setFontSize(10);
-    doc.setFont('helvetica', 'bold');
-    doc.text('REGISTRO DE INDUCCIÓN, CAPACITACIÓN, ENTRENAMIENTO Y SIMULACROS DE EMERGENCIA', PDF_W/2, 12, { align: 'center' });
-
-    // Datos del empleador
-    doc.setFontSize(8);
-    doc.setFont('helvetica', 'normal');
-    doc.text('APTIM PERÚ S.A.C.', 10, 22);
-    doc.text('RUC: 20601961009', 80, 22);
-
-    // Líneas de la tabla
-    const startY = 88;
-    const rowH   = 8.5;
-    doc.setLineWidth(0.2);
-    // Cabecera tabla
-    ['#', 'APELLIDOS Y NOMBRES', 'DNI', 'EMPRESA/ÁREA', 'CARGO', 'FIRMA', 'OBSERVACIONES'].forEach((h, i) => {
-      const xs = [COORDS.colItem.x, COORDS.colNombre.x, COORDS.colDNI.x, COORDS.colEmpresa.x, COORDS.colCargo.x, COORDS.colFirma.x, COORDS.colObs.x];
-      doc.setFontSize(6.5);
-      doc.setFont('helvetica', 'bold');
-      doc.text(h, xs[i] + 1, startY - 2);
-    });
-
-    // Filas vacías (20)
-    for (let i = 0; i < 20; i++) {
-      const y = startY + (i * rowH);
-      doc.line(3, y, PDF_W - 3, y);
+      // ── Paginacion ──
+      T(page, 'Pagina ' + (pag + 1) + ' de ' + totalPags, 676, yS(YT.pagina, 7), 7);
     }
-    doc.line(3, startY + 20 * rowH, PDF_W - 3, startY + 20 * rowH);
 
-    // Columnas verticales
-    [COORDS.colItem.x, COORDS.colNombre.x, COORDS.colDNI.x, COORDS.colEmpresa.x,
-     COORDS.colCargo.x, COORDS.colFirma.x, COORDS.colObs.x, PDF_W - 3].forEach(x => {
-      doc.line(x, startY - 6, x, startY + 20 * rowH);
-    });
+    const bytes = await docFinal.save();
+    return new Blob([bytes], { type: 'application/pdf' });
   }
 
   // ─────────────────────────────────────────────
   //  Helpers
   // ─────────────────────────────────────────────
-  function setTexto(doc, texto, coord) {
-    if (!texto) return;
-    doc.setFontSize(coord.size || 8);
-    doc.text(String(texto), coord.x, coord.y);
+  async function dibujarImg(doc, page, data, x, y, w, h) {
+    if (!data || data === '__timestamp__' || data === '__huella__') return;
+    try {
+      const bytes = dataURLaBytes(data);
+      let img;
+      try { img = await doc.embedPng(bytes); }
+      catch { img = await doc.embedJpg(bytes); }
+      page.drawImage(img, { x, y, width: w, height: h });
+    } catch { /* ignorar */ }
   }
 
-  function truncar(texto, maxChars) {
-    if (!texto) return '';
-    return texto.length > maxChars ? texto.substring(0, maxChars - 1) + '…' : texto;
+  function trunc(t, max) {
+    if (!t) return '';
+    return t.length > max ? t.substring(0, max - 1) + '.' : t;
   }
 
-  function formatearFechaPDF(isoDate) {
-    if (!isoDate) return '';
-    const d = new Date(isoDate + 'T00:00:00');
-    return `${String(d.getDate()).padStart(2,'0')}/${String(d.getMonth()+1).padStart(2,'0')}/${d.getFullYear()}`;
+  function fmtFecha(iso) {
+    if (!iso) return '';
+    const d = new Date(iso + 'T00:00:00');
+    return String(d.getDate()).padStart(2,'0') + '/' +
+           String(d.getMonth()+1).padStart(2,'0') + '/' +
+           d.getFullYear();
   }
 
-  function formatearHoraPDF(isoString) {
-    if (!isoString) return '';
-    const d = new Date(isoString);
-    return d.toLocaleTimeString('es-PE', { hour: '2-digit', minute: '2-digit' });
+  function fmtHora(iso) {
+    if (!iso) return '';
+    return new Date(iso).toLocaleTimeString('es-PE', { hour:'2-digit', minute:'2-digit' });
   }
 
-  // ─────────────────────────────────────────────
-  //  Descargar el PDF en el dispositivo
-  // ─────────────────────────────────────────────
-  function descargar(blob, nombreArchivo) {
+  function descargar(blob, nombre) {
     const url = URL.createObjectURL(blob);
     const a   = document.createElement('a');
-    a.href     = url;
-    a.download = nombreArchivo;
+    a.href = url; a.download = nombre;
     document.body.appendChild(a);
     a.click();
-    setTimeout(() => {
-      document.body.removeChild(a);
-      URL.revokeObjectURL(url);
-    }, 1000);
+    setTimeout(() => { document.body.removeChild(a); URL.revokeObjectURL(url); }, 1000);
   }
 
-  // ─────────────────────────────────────────────
-  //  API pública
-  // ─────────────────────────────────────────────
   return { crear, descargar };
 })();
