@@ -86,6 +86,16 @@
     </div>
   </div>
 
+  <!-- Selector de área -->
+  <div class="card" style="margin-top:12px;padding:14px 16px;">
+    <div class="card-titulo" style="margin-bottom:10px;"><span class="icono">🏢</span> Área</div>
+    <div class="form-grupo" style="margin-bottom:0;">
+      <select id="select-area" style="width:100%;padding:10px 12px;border:1.5px solid #d1d5db;border-radius:8px;font-size:0.95rem;color:#1a3a5c;background:#fff;">
+        <option value="">Todas las áreas</option>
+      </select>
+    </div>
+  </div>
+
   <!-- Grid: escáner + lista -->
   <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px;" id="grid-principal">
 
@@ -323,6 +333,29 @@ document.addEventListener('DOMContentLoaded', async () => {
 
   ajustarLayout();
   window.addEventListener('resize', ajustarLayout);
+
+  // Cargar áreas en el selector
+  const selectArea = document.getElementById('select-area');
+  try {
+    const areas = await DB.areas.todas();
+    if (areas && areas.length) {
+      areas.forEach(a => {
+        const opt = document.createElement('option');
+        opt.value = a.nombre || a.id || a;
+        opt.textContent = a.nombre || a.id || a;
+        selectArea.appendChild(opt);
+      });
+    }
+  } catch(e) {
+    console.warn('No se pudieron cargar las áreas:', e.message);
+  }
+  // Restaurar área guardada en sessionStorage
+  const areaGuardada = sessionStorage.getItem('registro_area') || '';
+  selectArea.value = areaGuardada;
+  // Guardar en sessionStorage al cambiar
+  selectArea.addEventListener('change', () => {
+    sessionStorage.setItem('registro_area', selectArea.value);
+  });
 });
 
 function ajustarLayout() {
@@ -550,9 +583,13 @@ function buscarTrabajador(texto) {
   }
   timerBusqueda = setTimeout(() => {
     const t = texto.toLowerCase();
-    const res = listaPersonalMemoria.filter(p =>
-      p.nombre.toLowerCase().includes(t) || String(p.dni).includes(t)
-    );
+    const areaFiltro = (sessionStorage.getItem('registro_area') || '').trim();
+    const res = listaPersonalMemoria.filter(p => {
+      const coincideTexto = p.nombre.toLowerCase().includes(t) || String(p.dni).includes(t);
+      if (!coincideTexto) return false;
+      if (!areaFiltro) return true;
+      return (p.area || '').toLowerCase() === areaFiltro.toLowerCase();
+    });
     const cont = document.getElementById('resultados-busqueda');
     cont.innerHTML = !res.length
       ? '<div class="resultado-item" style="color:#9ca3af;">Sin resultados</div>'

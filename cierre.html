@@ -59,6 +59,11 @@
       <input type="text" id="horas" placeholder="Ej: 5 min, 30 min, 1 hr">
     </div>
 
+    <div class="form-grupo" id="area-grupo" style="display:none;">
+      <label>Área</label>
+      <div id="area-display" style="padding:10px 12px;border:1.5px solid #d1d5db;border-radius:8px;font-size:0.95rem;color:#1a3a5c;background:#f9fafb;"></div>
+    </div>
+
     <div class="form-grupo">
       <label>Tipo de Actividad</label>
       <div class="checkgroup" id="tipo-actividad">
@@ -224,6 +229,17 @@ document.addEventListener('DOMContentLoaded', async () => {
       document.getElementById('firma-cap-area').classList.remove('tiene-firma');
     }
   });
+
+  // Leer área desde sessionStorage
+  const areaRegistro = sessionStorage.getItem('registro_area') || '';
+  if (areaRegistro) {
+    const grupoEl = document.getElementById('area-grupo');
+    const displayEl = document.getElementById('area-display');
+    if (grupoEl && displayEl) {
+      displayEl.textContent = areaRegistro;
+      grupoEl.style.display = 'block';
+    }
+  }
 });
 
 function limpiarFirmaCap() {
@@ -298,7 +314,8 @@ async function generarPDF() {
     tema:             tema,
     capacitador:      cap,
     firmaCapacitador: firmaCapDataURL,
-    metodo:           metodo
+    metodo:           metodo,
+    area:             sessionStorage.getItem('registro_area') || ''
   };
 
   // Mostrar overlay
@@ -338,6 +355,7 @@ async function generarPDF() {
     // Limpiar sessionStorage de esta charla
     sessionStorage.removeItem('charla_id_activa');
     sessionStorage.removeItem('registro_metodo');
+    sessionStorage.removeItem('registro_area');
 
     // Guardar el ID de la charla cerrada para poder copiar su lista
     window._charlaCerradaId = charlaId;

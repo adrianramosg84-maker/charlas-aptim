@@ -100,7 +100,15 @@ const GenerarPDF = (() => {
       // En pdf-lib: y = PH - ytop - sz*0.8 (baseline)
       const yS = (ytop, sz) => PH - ytop - sz * 0.8;
 
-      T(page, charlaConfig.sede || 'PFLGN - PISCO', 59,  yS(YT.sede, 8), 8);
+      const sedeTexto = (() => {
+        const s = charlaConfig.sede || 'PFLGN - PISCO';
+        const a = (charlaConfig.area || '').trim();
+        if (a && a.toLowerCase() !== 'todas las áreas' && a !== '') {
+          return s + ' / ' + a;
+        }
+        return s;
+      })();
+      T(page, sedeTexto, 59,  yS(YT.sede, 8), 8);
       T(page, fmtFecha(charlaConfig.fecha),          188, yS(YT.sede, 8), 8);
 
       if (charlaConfig.horas) {
