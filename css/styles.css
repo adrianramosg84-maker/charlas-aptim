@@ -1,4 +1,4 @@
-/* =====================================================
+﻿/* =====================================================
    styles.css - APTIM PERÚ S.A.C.
    Sistema de Charlas de 5 Min
    Paleta corporativa rediseñada — v58
@@ -869,7 +869,7 @@ input:focus, select:focus, textarea:focus,
 .historial-info p      { font-size: 0.78rem; color: var(--color-muted); margin-top: 3px; }
 .historial-acciones    { display: flex; gap: 6px; flex-shrink: 0; }
 
-/* ── Pantalla de acceso EHS ── */
+/* ── Pantalla de acceso HSE ── */
 .login-ehs {
   max-width: 360px;
   margin: 60px auto;

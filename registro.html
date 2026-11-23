@@ -288,8 +288,26 @@ document.querySelectorAll('input[name="metodo"]').forEach(radio => {
         r.closest('label').style.background  = '#fff';
       }
     });
+    // Actualizar buscador según método
+    actualizarBuscadorSegunMetodo();
   });
 });
+
+// ── Actualizar buscador según método (firma = solo DNI) ──
+function actualizarBuscadorSegunMetodo() {
+  const metodo = document.querySelector('input[name="metodo"]:checked')?.value || 'timestamp';
+  const label = document.querySelector('label[for="input-busqueda"], #input-busqueda')?.closest('.form-grupo')?.querySelector('label');
+  const input = document.getElementById('input-busqueda');
+  if (metodo === 'firma') {
+    if (label) label.textContent = 'Buscar por DNI:';
+    input.placeholder = 'DNI...';
+  } else {
+    if (label) label.textContent = 'Buscar por nombre o DNI:';
+    input.placeholder = 'Nombre o DNI...';
+  }
+  input.value = '';
+  document.getElementById('resultados-busqueda').classList.remove('visible');
+}
 
 // ── Inicialización ──
 document.addEventListener('DOMContentLoaded', async () => {
@@ -334,6 +352,9 @@ document.addEventListener('DOMContentLoaded', async () => {
   ajustarLayout();
   window.addEventListener('resize', ajustarLayout);
 
+  // Actualizar buscador según método inicial
+  actualizarBuscadorSegunMetodo();
+
   // Cargar áreas en el selector
   const selectArea = document.getElementById('select-area');
   try {
@@ -341,8 +362,8 @@ document.addEventListener('DOMContentLoaded', async () => {
     if (areas && areas.length) {
       areas.forEach(a => {
         const opt = document.createElement('option');
-        opt.value = a.nombre || a.id || a;
-        opt.textContent = a.nombre || a.id || a;
+        opt.value = a.codigo || '';
+        opt.textContent = (a.codigo || '') + ' — ' + (a.nombre || '');
         selectArea.appendChild(opt);
       });
     }
@@ -513,6 +534,7 @@ function confirmarFirma() {
       mostrarToast('✅ Firma guardada permanentemente', 'exito');
     } catch (e) {
       console.warn('No se pudo guardar firma permanente:', e);
+      mostrarToast('⚠️ No se guardó firma permanente: ' + e.message, 'error', 5000);
     }
     procesando = false;
     await guardarAsistencia(trabajadorPendiente, firmaData, false);
@@ -609,9 +631,12 @@ function buscarTrabajador(texto) {
   }
   timerBusqueda = setTimeout(() => {
     const t = texto.toLowerCase();
+    const metodo = document.querySelector('input[name="metodo"]:checked').value;
     const areaFiltro = (sessionStorage.getItem('registro_area') || '').trim();
     const res = listaPersonalMemoria.filter(p => {
-      const coincideTexto = p.nombre.toLowerCase().includes(t) || String(p.dni).includes(t);
+      const coincideTexto = metodo === 'firma'
+        ? String(p.dni).includes(t)
+        : (p.nombre.toLowerCase().includes(t) || String(p.dni).includes(t));
       if (!coincideTexto) return false;
       if (!areaFiltro || areaFiltro.toUpperCase() === 'HSE') return true;
       return (p.area || '').toLowerCase() === areaFiltro.toLowerCase();

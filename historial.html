@@ -25,7 +25,7 @@
   </div>
   <div class="header-texto">
     <h1>Historial de Charlas</h1>
-    <p>APTIM PERÚ S.A.C. — Acceso EHS</p>
+    <p>APTIM PERÚ S.A.C. — Acceso HSE</p>
   </div>
   <nav class="header-nav">
     <a href="index.html" class="btn-nav">Inicio</a>
@@ -35,18 +35,18 @@
   </nav>
 </header>
 
-<!-- ═══ PANTALLA DE LOGIN EHS ═══ -->
+<!-- ═══ PANTALLA DE LOGIN HSE ═══ -->
 <div id="pantalla-login">
   <div class="login-ehs">
     <div class="card">
       <div class="login-logo">🔐</div>
-      <h2>Acceso EHS</h2>
+      <h2>Acceso HSE</h2>
       <p>Ingrese la contraseña para acceder al historial de charlas</p>
 
       <div class="form-grupo">
         <label for="input-pass">Contraseña</label>
         <input type="password" id="input-pass"
-               placeholder="Contraseña EHS"
+               placeholder="Contraseña HSE"
                onkeydown="if(event.key==='Enter') verificarAcceso()">
         <div class="error-msg" id="pass-error">Contraseña incorrecta.</div>
       </div>
@@ -75,7 +75,7 @@
       </div>
       <div style="margin-left:auto; display:flex; gap:8px; flex-wrap:wrap;">
         <button class="btn btn-gris btn-chico" onclick="mostrarCambioPass()">🔑 Cambiar contraseña</button>
-        <button class="btn btn-gris btn-chico" onclick="cerrarSesionEHS()">🚪 Salir</button>
+        <button class="btn btn-gris btn-chico" onclick="cerrarSesionHSE()">🚪 Salir</button>
       </div>
     </div>
 
@@ -157,7 +157,7 @@
 <!-- ═══ MODAL CAMBIO DE CONTRASEÑA ═══ -->
 <div class="modal-fondo" id="modal-cambio-pass">
   <div class="modal">
-    <div class="modal-titulo">🔑 Cambiar Contraseña EHS</div>
+    <div class="modal-titulo">🔑 Cambiar Contraseña HSE</div>
     <div class="form-grupo">
       <label>Contraseña actual</label>
       <input type="password" id="pass-actual" placeholder="Contraseña actual">
@@ -200,7 +200,7 @@
 // ══════════════════════════════════════════════
 let todasLasCharlas = [];
 let charlaDetalleActiva = null;
-let sesionEHSActiva = false;
+let sesionHSEActiva = false;
 
 // ══════════════════════════════════════════════
 //  INICIALIZACIÓN
@@ -214,7 +214,7 @@ document.addEventListener('DOMContentLoaded', async () => {
 });
 
 // ══════════════════════════════════════════════
-//  LOGIN EHS
+//  LOGIN HSE
 // ══════════════════════════════════════════════
 async function verificarAcceso() {
   const pass = document.getElementById('input-pass').value;
@@ -230,7 +230,7 @@ async function verificarAcceso() {
   }
 }
 
-function cerrarSesionEHS() {
+function cerrarSesionHSE() {
   sessionStorage.removeItem('ehs_sesion');
   document.getElementById('pantalla-historial').classList.add('oculto');
   document.getElementById('pantalla-login').style.display = 'block';
@@ -243,7 +243,7 @@ function cerrarSesionEHS() {
 async function mostrarHistorial() {
   document.getElementById('pantalla-login').style.display = 'none';
   document.getElementById('pantalla-historial').classList.remove('oculto');
-  sesionEHSActiva = true;
+  sesionHSEActiva = true;
   await cargarCharlas();
 }
 

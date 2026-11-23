@@ -27,24 +27,25 @@
     <a href="index.html"     class="btn-nav">Inicio</a>
     <a href="historial.html" class="btn-nav">Historial</a>
     <a href="personal.html"  class="btn-nav">Personal</a>
+    <a href="configuracion.html" class="btn-nav activo">Config</a>
   </nav>
 </header>
 
 <div class="contenedor">
 
-  <!-- ── EHS Login Card ── -->
+  <!-- ── HSE Login Card ── -->
   <div class="card" id="ehs-login-card" style="margin-top:20px;">
     <div class="card-titulo"><span class="icono">🔐</span> Acceso Sección Protegida</div>
-    <p style="font-size:0.83rem;color:#6b7280;margin-bottom:16px;">Ingrese la contraseña EHS para acceder a Gestión de Áreas y carga masiva de personal.</p>
+    <p style="font-size:0.83rem;color:#6b7280;margin-bottom:16px;">Ingrese la contraseña HSE para acceder a Gestión de Áreas y carga masiva de personal.</p>
     <div style="display:flex;gap:10px;">
-      <input type="password" id="ehs-pass-config" placeholder="Contraseña EHS" style="flex:1;padding:10px 14px;border:1.5px solid #d1d5db;border-radius:8px;font-size:0.9rem;" onkeydown="if(event.key==='Enter')verificarEHSConfig()">
-      <button class="btn btn-primario" onclick="verificarEHSConfig()">Acceder</button>
+      <input type="password" id="ehs-pass-config" placeholder="Contraseña HSE" style="flex:1;padding:10px 14px;border:1.5px solid #d1d5db;border-radius:8px;font-size:0.9rem;" onkeydown="if(event.key==='Enter')verificarHSEConfig()">
+      <button class="btn btn-primario" onclick="verificarHSEConfig()">Acceder</button>
     </div>
   </div>
 
-  <!-- ── Contraseña EHS ── -->
+  <!-- ── Contraseña HSE ── -->
   <div class="card" style="margin-top:20px;">
-    <div class="card-titulo"><span class="icono">🔑</span> Contraseña de Acceso EHS</div>
+    <div class="card-titulo"><span class="icono">🔑</span> Contraseña de Acceso HSE</div>
     <p style="font-size:0.83rem;color:#6b7280;margin-bottom:16px;line-height:1.6;">
       Esta contraseña protege el acceso al Historial de Charlas.
     </p>
@@ -98,7 +99,7 @@
       <button class="btn btn-verde btn-chico" onclick="agregarAreaUI()">+ Agregar Área</button>
     </div>
     <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:8px;">
-      <button class="btn btn-gris btn-chico" id="btn-inicializar-areas" onclick="inicializarAreasUI()" style="display:none;">🔄 Inicializar áreas por defecto</button>
+      <button class="btn btn-gris btn-chico" id="btn-inicializar-areas" onclick="inicializarAreasUI()">🔄 Inicializar áreas por defecto</button>
       <button class="btn btn-gris btn-chico" onclick="migrarTrabajadoresUI()">🔁 Migrar trabajadores a SS.GG</button>
     </div>
     <div id="areas-msg" style="font-size:0.82rem;color:#6b7280;min-height:18px;"></div>
@@ -163,10 +164,10 @@ document.addEventListener('DOMContentLoaded', async () => {
     'Lista maestra actual: ' + personal.length + ' trabajador(es)';
 });
 
-// EHS auth gate for new sections
+// HSE auth gate for new sections
 let ehsAutenticado = false;
 
-async function verificarEHSConfig() {
+async function verificarHSEConfig() {
   const pass = document.getElementById('ehs-pass-config').value;
   if (!pass) return;
   const ok = await DB.ehs.verificar(pass);
@@ -176,7 +177,7 @@ async function verificarEHSConfig() {
     document.getElementById('card-gestion-areas').style.display = 'block';
     document.getElementById('excel-import-section').style.display = 'block';
     await cargarAreasUI();
-    mostrarToast('Acceso EHS concedido', 'exito');
+    mostrarToast('Acceso HSE concedido', 'exito');
   } else {
     mostrarToast('Contraseña incorrecta', 'error');
   }
@@ -186,11 +187,9 @@ async function cargarAreasUI() {
   const areas = await DB.areas.todas();
   const lista = document.getElementById('lista-areas');
   if (!areas.length) {
-    lista.innerHTML = '<p style="color:#9ca3af;font-size:0.82rem;">No hay áreas registradas. Use el botón Inicializar.</p>';
-    document.getElementById('btn-inicializar-areas').style.display = 'inline-flex';
+    lista.innerHTML = '<p style="color:#9ca3af;font-size:0.82rem;">No hay áreas. Pulse "Inicializar áreas por defecto".</p>';
     return;
   }
-  document.getElementById('btn-inicializar-areas').style.display = 'none';
   lista.innerHTML = areas.map(a => `
     <div style="display:flex;align-items:center;gap:10px;padding:6px 0;border-bottom:1px solid #e5e7eb;">
       <span class="badge badge-azul">${a.codigo}</span>

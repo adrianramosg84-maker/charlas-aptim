@@ -17,5 +17,13 @@ service cloud.firestore {
     match /config/{doc} {
       allow read, write: if true;
     }
+    // Areas
+    match /areas/{doc} {
+      allow read, write: if true;
+    }
+    // Firmas (Phase 5)
+    match /firmas/{doc} {
+      allow read, write: if true;
+    }
   }
 }

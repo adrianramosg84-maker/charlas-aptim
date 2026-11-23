@@ -306,7 +306,7 @@ async function cargarSelectAreas(valorActual) {
     });
   } catch(e) {
     // fallback: load default areas if DB.areas not ready
-    ['SS.GG','MEC','INST','ELE','REP','PROY','EHS'].forEach(c => {
+    ['SS.GG','MEC','INST','ELE','REP','PROY','HSE'].forEach(c => {
       const opt = document.createElement('option');
       opt.value = c; opt.textContent = c;
       if (c === valorActual) opt.selected = true;
