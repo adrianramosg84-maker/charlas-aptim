@@ -3,7 +3,7 @@
  * APTIM PERÚ S.A.C.
  */
 
-const CACHE_NAME = 'charlas-aptim-v69';
+const CACHE_NAME = 'charlas-aptim-v70';
 
 const ARCHIVOS = [
   './',

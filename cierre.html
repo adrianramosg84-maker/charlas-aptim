@@ -91,18 +91,44 @@
   <div class="card" style="margin-top:12px;">
     <div class="card-titulo"><span class="icono">👤</span> Capacitador del Día</div>
 
+    <!-- Selector Interno / Externo -->
+    <div class="form-grupo">
+      <label>Tipo de Capacitador</label>
+      <div class="checkgroup" id="cap-tipo-selector">
+        <div class="check-item marcado" data-valor="interno" id="cap-op-interno">🏢 Interno (con DNI)</div>
+        <div class="check-item" data-valor="externo" id="cap-op-externo">📋 Externo (temporal)</div>
+      </div>
+    </div>
+
+    <!-- Campos Interno: DNI + Buscar -->
+    <div class="form-grupo" id="cap-interno-wrap">
+      <label for="cap-dni">DNI del Capacitador <span class="req">*</span></label>
+      <div style="display:flex;gap:8px;">
+        <input type="text" id="cap-dni" placeholder="Ingrese DNI" autocomplete="off" inputmode="numeric" style="flex:1;" onkeydown="if(event.key==='Enter'){event.preventDefault();buscarCapacitadorDNI();}">
+        <button type="button" class="btn btn-primario" onclick="buscarCapacitadorDNI()" style="white-space:nowrap;padding:10px 16px;">🔍 Buscar</button>
+      </div>
+    </div>
+
+    <!-- Nombre (común: autocompletado para interno, manual para externo) -->
     <div class="form-grupo">
       <label for="capacitador">Nombre del Capacitador <span class="req">*</span></label>
       <input type="text" id="capacitador" placeholder="Apellidos y Nombres" autocomplete="off">
       <div class="error-msg" id="cap-error">El nombre del capacitador es obligatorio.</div>
     </div>
 
+    <!-- Empresa (solo externo) -->
+    <div class="form-grupo" id="cap-empresa-wrap" style="display:none;">
+      <label for="cap-empresa">Empresa</label>
+      <input type="text" id="cap-empresa" placeholder="Empresa (opcional)" autocomplete="off">
+    </div>
+
     <div class="form-grupo" id="firma-cap-wrap">
       <label>Firma del Capacitador
-        <span id="firma-cap-label" style="font-weight:400;color:#6b7280;font-size:0.78rem;">(firma con el dedo)</span>
+        <span id="firma-cap-label" style="font-weight:400;color:#6b7280;font-size:0.78rem;">(ingrese DNI y busque; si ya tiene firma guardada se usará)</span>
       </label>
       <div class="firma-wrap" id="firma-cap-area">
         <canvas id="canvas-capacitador" height="120"></canvas>
+        <img id="firma-cap-img" alt="Firma guardada" style="display:none;width:100%;height:120px;object-fit:contain;">
         <div class="firma-placeholder">
           <span class="icono-firma">✍️</span>
           <span>Firme aquí con el dedo</span>
@@ -166,6 +192,9 @@
 let charlaId    = null;
 let asistentes  = [];
 let firmaCapDataURL = null;
+let capTipo                 = 'interno';   // 'interno' | 'externo'
+let capDNI                  = null;        // DNI del capacitador interno (tras Buscar)
+let firmaCapPermanenteUsada = false;       // true si se reutilizó una firma ya guardada
 
 // ── Inicialización ──
 document.addEventListener('DOMContentLoaded', async () => {
@@ -221,14 +250,24 @@ document.addEventListener('DOMContentLoaded', async () => {
     altura: 120,
     onFirma: (url) => {
       firmaCapDataURL = url;
+      firmaCapPermanenteUsada = false; // firmó a mano → ya no es la permanente
+      mostrarCanvasCapacitador();
       document.getElementById('firma-cap-area').classList.add('tiene-firma');
       document.getElementById('firma-cap-error').classList.remove('visible');
     },
     onLimpiar: () => {
       firmaCapDataURL = '__timestamp__';
+      firmaCapPermanenteUsada = false;
+      mostrarCanvasCapacitador();
       document.getElementById('firma-cap-area').classList.remove('tiene-firma');
     }
   });
+
+  // Selector tipo de capacitador (Interno / Externo)
+  document.querySelectorAll('#cap-tipo-selector .check-item').forEach(item => {
+    item.addEventListener('click', () => seleccionarCapTipo(item.getAttribute('data-valor')));
+  });
+  seleccionarCapTipo('interno');
 
   // Leer área desde sessionStorage
   const areaRegistro = sessionStorage.getItem('registro_area') || '';
@@ -245,7 +284,97 @@ document.addEventListener('DOMContentLoaded', async () => {
 function limpiarFirmaCap() {
   Firma.limpiar('canvas-capacitador');
   firmaCapDataURL = '__timestamp__';
+  firmaCapPermanenteUsada = false;
+  mostrarCanvasCapacitador();
   document.getElementById('firma-cap-area').classList.remove('tiene-firma');
+}
+
+// ── Selector tipo de capacitador (Interno / Externo) ──
+function seleccionarCapTipo(tipo) {
+  capTipo = tipo;
+  const esInterno = (tipo === 'interno');
+
+  document.getElementById('cap-op-interno').classList.toggle('marcado', esInterno);
+  document.getElementById('cap-op-externo').classList.toggle('marcado', !esInterno);
+  document.getElementById('cap-interno-wrap').style.display = esInterno ? '' : 'none';
+  document.getElementById('cap-empresa-wrap').style.display = esInterno ? 'none' : '';
+  document.getElementById('capacitador').readOnly = esInterno;
+
+  // Reiniciar estado del capacitador y firma al cambiar de tipo
+  capDNI = null;
+  firmaCapPermanenteUsada = false;
+  document.getElementById('capacitador').value = '';
+  document.getElementById('cap-dni').value = '';
+  document.getElementById('cap-empresa').value = '';
+  limpiarFirmaCap();
+  document.getElementById('firma-cap-label').textContent = esInterno
+    ? '(ingrese DNI y busque; si ya tiene firma guardada se usará)'
+    : '(firma con el dedo)';
+}
+
+// ── Buscar capacitador interno por DNI ──
+async function buscarCapacitadorDNI() {
+  const dni = document.getElementById('cap-dni').value.trim();
+  if (!dni) {
+    mostrarToast('Ingrese el DNI del capacitador', 'aviso', 2500);
+    return;
+  }
+  try {
+    const trabajador = await DB.personal.buscarDNI(dni);
+    if (!trabajador) {
+      mostrarToast('DNI no encontrado en personal', 'aviso', 3000);
+      document.getElementById('capacitador').value = '';
+      capDNI = null;
+      return;
+    }
+    // Autocompletar nombre (el capacitador NO se agrega a asistentes: es el instructor)
+    document.getElementById('capacitador').value = trabajador.nombre || '';
+    capDNI = String(trabajador.dni || dni);
+    document.getElementById('cap-error').classList.remove('visible');
+
+    // Consultar firma permanente (Caso A/B de Phase 5)
+    let firmaExistente = null;
+    try {
+      firmaExistente = await DB.firmas.obtener(capDNI);
+    } catch (e) {
+      console.warn('No se pudo consultar firma permanente del capacitador:', e);
+    }
+    if (firmaExistente && firmaExistente.firma_base64) {
+      // Caso A: firma permanente existe → usarla, no pedir firma
+      firmaCapDataURL = firmaExistente.firma_base64;
+      firmaCapPermanenteUsada = true;
+      mostrarFirmaCapacitador(firmaExistente.firma_base64);
+      document.getElementById('firma-cap-label').textContent = '✅ Firma guardada usada';
+      mostrarToast('✅ Firma guardada usada', 'exito', 3000);
+    } else {
+      // Caso B: no tiene firma → canvas libre para firmar
+      firmaCapPermanenteUsada = false;
+      firmaCapDataURL = '__timestamp__';
+      limpiarFirmaCap();
+      document.getElementById('firma-cap-label').textContent = '(firme con el dedo; se guardará permanentemente)';
+      mostrarToast('Capacitador encontrado. Firme abajo.', 'info', 3000);
+    }
+  } catch (e) {
+    mostrarToast('Error al buscar: ' + e.message, 'error', 4000);
+  }
+}
+
+// ── Mostrar firma permanente como imagen (oculta el canvas) ──
+function mostrarFirmaCapacitador(dataURL) {
+  const img = document.getElementById('firma-cap-img');
+  img.src = dataURL;
+  img.style.display = 'block';
+  document.getElementById('canvas-capacitador').style.display = 'none';
+  document.getElementById('firma-cap-area').classList.add('tiene-firma');
+  document.getElementById('firma-cap-error').classList.remove('visible');
+}
+
+// ── Mostrar el canvas de firma (oculta la imagen permanente) ──
+function mostrarCanvasCapacitador() {
+  const img = document.getElementById('firma-cap-img');
+  img.style.display = 'none';
+  img.removeAttribute('src');
+  document.getElementById('canvas-capacitador').style.display = 'block';
 }
 
 function calcularPaginas(total) {
@@ -292,6 +421,17 @@ async function generarPDF() {
   }
   document.getElementById('firma-cap-error').classList.remove('visible');
 
+  // Guardar firma permanente del capacitador interno (firmó a mano en el canvas)
+  if (capTipo === 'interno' && capDNI && !firmaCapPermanenteUsada &&
+      firmaCapDataURL && firmaCapDataURL !== '__timestamp__') {
+    try {
+      await DB.firmas.guardar(capDNI, firmaCapDataURL);
+      mostrarToast('✅ Firma guardada permanentemente', 'exito', 3000);
+    } catch (e) {
+      console.warn('No se pudo guardar firma permanente del capacitador:', e);
+    }
+  }
+
   // Armar tipos de actividad
   const tipos = [];
   document.querySelectorAll('#tipo-actividad .check-item.marcado').forEach(el => {
@@ -315,7 +455,10 @@ async function generarPDF() {
     capacitador:      cap,
     firmaCapacitador: firmaCapDataURL,
     metodo:           metodo,
-    area:             sessionStorage.getItem('registro_area') || ''
+    area:             sessionStorage.getItem('registro_area') || '',
+    capacitadorTipo:    capTipo,
+    capacitadorDNI:     (capTipo === 'interno')  ? (capDNI || '') : '',
+    capacitadorEmpresa: (capTipo === 'externo') ? (document.getElementById('cap-empresa').value.trim() || '') : ''
   };
 
   // Mostrar overlay
