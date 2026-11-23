@@ -1,4 +1,4 @@
-/**
+﻿/**
  * firestore.js
  * Base de datos centralizada en Firebase Firestore
  * Sincronización automática entre todos los dispositivos
@@ -328,10 +328,11 @@ const FS = (() => {
   }
 
   // ─────────────────────────────────────────────
-  //  SEGURIDAD EHS
+  //  SEGURIDAD HSE
   // ─────────────────────────────────────────────
-  async function verificarEHS(pass) {
+  async function verificarHSE(pass) {
     try {
+      await inicializar();
       const doc = await _db.collection('config').doc('ehs').get();
       const stored = doc.exists ? (doc.data().password || 'aptimehs2024') : 'aptimehs2024';
       return pass === stored;
@@ -341,8 +342,8 @@ const FS = (() => {
     }
   }
 
-  async function cambiarPassEHS(actual, nueva) {
-    const ok = await verificarEHS(actual);
+  async function cambiarPassHSE(actual, nueva) {
+    const ok = await verificarHSE(actual);
     if (!ok) return false;
     await _db.collection('config').doc('ehs').set({ password: nueva }, { merge: true });
     localStorage.setItem('ehs_pass', nueva); // mantener como cache offline
@@ -359,7 +360,7 @@ const FS = (() => {
     { codigo: 'ELE',   nombre: 'Electricidad' },
     { codigo: 'REP',   nombre: 'Repositorios' },
     { codigo: 'PROY',  nombre: 'Proyectos' },
-    { codigo: 'EHS',   nombre: 'EHS / Seguridad' }
+    { codigo: 'HSE',   nombre: 'HSE / Seguridad' }
   ];
 
   async function todasAreas() {
@@ -413,6 +414,29 @@ const FS = (() => {
   }
 
   // ─────────────────────────────────────────────
+  //  FIRMAS PERMANENTES
+  // ─────────────────────────────────────────────
+  async function obtenerFirma(dni) {
+    await inicializar();
+    const doc = await _db.collection('firmas').doc(String(dni)).get();
+    return doc.exists ? { dni: doc.id, ...doc.data() } : null;
+  }
+
+  async function guardarFirma(dni, firma_base64) {
+    await inicializar();
+    await _db.collection('firmas').doc(String(dni)).set({
+      dni: String(dni),
+      firma_base64,
+      fechaGuardado: firebase.firestore.FieldValue.serverTimestamp()
+    });
+  }
+
+  async function eliminarFirma(dni) {
+    await inicializar();
+    await _db.collection('firmas').doc(String(dni)).delete();
+  }
+
+  // ─────────────────────────────────────────────
   //  API pública — compatible con el DB anterior
   // ─────────────────────────────────────────────
   return {
@@ -451,8 +475,13 @@ const FS = (() => {
       correosMemoria
     },
     ehs: {
-      verificar:   verificarEHS,
-      cambiarPass: cambiarPassEHS
+      verificar:   verificarHSE,
+      cambiarPass: cambiarPassHSE
+    },
+    firmas: {
+      obtener:  obtenerFirma,
+      guardar:  guardarFirma,
+      eliminar: eliminarFirma
     }
   };
 })();

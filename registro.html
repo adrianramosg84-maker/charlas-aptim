@@ -457,8 +457,24 @@ function procesarRegistro(trabajador) {
   if (metodo === 'timestamp') {
     guardarAsistencia(trabajador, '__timestamp__');
   } else {
+    // Caso A/B: intentar obtener firma permanente antes de abrir modal
     trabajadorPendiente = trabajador;
-    abrirModalFirma(trabajador);
+    (async () => {
+      try {
+        const firmaExistente = await DB.firmas.obtener(trabajador.dni);
+        if (firmaExistente && firmaExistente.firma_base64) {
+          // Caso A: firma existe → usarla directamente sin abrir modal
+          mostrarToast('✅ Firma guardada usada', 'exito');
+          await guardarAsistencia(trabajador, firmaExistente.firma_base64, true);
+          return;
+        }
+      } catch (e) {
+        // Sin internet u otro error → degradar graciosamente: continuar a abrir modal
+        console.warn('No se pudo consultar firma permanente:', e);
+      }
+      // Caso B: no tiene firma → abrir modal de firma
+      abrirModalFirma(trabajador);
+    })();
   }
 }
 
@@ -490,9 +506,18 @@ function confirmarFirma() {
   }
   const firmaData = Firma.obtenerDataURL('canvas-firma-modal');
   document.getElementById('modal-firma').classList.remove('visible');
-  procesando = false;
-  guardarAsistencia(trabajadorPendiente, firmaData);
-  Scanner.reanudar();
+  // Caso B: guardar firma permanentemente
+  (async () => {
+    try {
+      await DB.firmas.guardar(trabajadorPendiente.dni, firmaData);
+      mostrarToast('✅ Firma guardada permanentemente', 'exito');
+    } catch (e) {
+      console.warn('No se pudo guardar firma permanente:', e);
+    }
+    procesando = false;
+    await guardarAsistencia(trabajadorPendiente, firmaData, false);
+    Scanner.reanudar();
+  })();
 }
 
 function cancelarFirma() {
@@ -504,7 +529,7 @@ function cancelarFirma() {
 }
 
 // ── Guardar asistencia ──
-async function guardarAsistencia(trabajador, firmaData) {
+async function guardarAsistencia(trabajador, firmaData, esPermanente = false) {
   // Si no hay charlaId aún, crear la charla en Firestore ahora (primer asistente)
   if (!charlaId || charlaId === 'null') {
     try {
@@ -530,6 +555,7 @@ async function guardarAsistencia(trabajador, firmaData) {
     cargo:        trabajador.cargo || '',
     horaRegistro: horaAhora(),
     firma:        firmaData,
+    esPermanente: esPermanente,
     orden:        asistentes.length + 1
   };
 
@@ -587,7 +613,7 @@ function buscarTrabajador(texto) {
     const res = listaPersonalMemoria.filter(p => {
       const coincideTexto = p.nombre.toLowerCase().includes(t) || String(p.dni).includes(t);
       if (!coincideTexto) return false;
-      if (!areaFiltro) return true;
+      if (!areaFiltro || areaFiltro.toUpperCase() === 'HSE') return true;
       return (p.area || '').toLowerCase() === areaFiltro.toLowerCase();
     });
     const cont = document.getElementById('resultados-busqueda');
@@ -632,7 +658,8 @@ function actualizarTabla() {
   }
   tbody.innerHTML = asistentes.map(a => {
     const firmaIcon = a.firma === '__timestamp__' ? '<span style="color:#6b7280;font-size:0.75rem;">⏱</span>'
-      : a.firma ? '<span style="color:#16a34a;">✍️</span>' : '—';
+      : a.esPermanente ? '<span style="color:#2563a8;" title="Firma guardada">📌</span>'
+      : a.firma ? '<span style="color:#16a34a;" title="Firma nueva">✍️</span>' : '—';
     return `<tr>
       <td style="font-weight:700;color:#1a3a5c;">${a.orden}</td>
       <td style="font-size:0.78rem;">${a.nombre}</td>
