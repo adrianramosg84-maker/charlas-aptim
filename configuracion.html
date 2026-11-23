@@ -11,6 +11,7 @@
   <meta name="apple-mobile-web-app-title" content="Charlas APTIM">
   <link rel="apple-touch-icon" href="assets/icon-192.png">
   <link rel="icon" type="image/png" sizes="192x192" href="assets/icon-192.png">
+  <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
 </head>
 <body>
 
@@ -30,6 +31,16 @@
 </header>
 
 <div class="contenedor">
+
+  <!-- ── EHS Login Card ── -->
+  <div class="card" id="ehs-login-card" style="margin-top:20px;">
+    <div class="card-titulo"><span class="icono">🔐</span> Acceso Sección Protegida</div>
+    <p style="font-size:0.83rem;color:#6b7280;margin-bottom:16px;">Ingrese la contraseña EHS para acceder a Gestión de Áreas y carga masiva de personal.</p>
+    <div style="display:flex;gap:10px;">
+      <input type="password" id="ehs-pass-config" placeholder="Contraseña EHS" style="flex:1;padding:10px 14px;border:1.5px solid #d1d5db;border-radius:8px;font-size:0.9rem;" onkeydown="if(event.key==='Enter')verificarEHSConfig()">
+      <button class="btn btn-primario" onclick="verificarEHSConfig()">Acceder</button>
+    </div>
+  </div>
 
   <!-- ── Contraseña EHS ── -->
   <div class="card" style="margin-top:20px;">
@@ -75,6 +86,24 @@
     </p>
   </div>
 
+  <!-- ── Gestión de Áreas ── -->
+  <div class="card" id="card-gestion-areas" style="display:none;">
+    <div class="card-titulo"><span class="icono">🗂</span> Gestión de Áreas</div>
+    <div id="lista-areas" style="margin-bottom:12px;">
+      <p style="color:#9ca3af;font-size:0.82rem;">Cargando áreas...</p>
+    </div>
+    <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:10px;">
+      <input type="text" id="area-codigo" placeholder="Código (ej: MEC)" style="flex:1;min-width:100px;padding:10px 14px;border:1.5px solid #d1d5db;border-radius:8px;font-size:0.9rem;">
+      <input type="text" id="area-nombre" placeholder="Nombre del área" style="flex:2;min-width:140px;padding:10px 14px;border:1.5px solid #d1d5db;border-radius:8px;font-size:0.9rem;">
+      <button class="btn btn-verde btn-chico" onclick="agregarAreaUI()">+ Agregar Área</button>
+    </div>
+    <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:8px;">
+      <button class="btn btn-gris btn-chico" id="btn-inicializar-areas" onclick="inicializarAreasUI()" style="display:none;">🔄 Inicializar áreas por defecto</button>
+      <button class="btn btn-gris btn-chico" onclick="migrarTrabajadoresUI()">🔁 Migrar trabajadores a SS.GG</button>
+    </div>
+    <div id="areas-msg" style="font-size:0.82rem;color:#6b7280;min-height:18px;"></div>
+  </div>
+
   <!-- ── Personal ── -->
   <div class="card">
     <div class="card-titulo"><span class="icono">👥</span> Gestión de Personal</div>
@@ -90,6 +119,21 @@
       </button>
     </div>
     <p style="font-size:0.78rem;color:#9ca3af;margin-top:10px;" id="total-personal-txt"></p>
+
+    <!-- ── Carga masiva desde Excel ── -->
+    <div id="excel-import-section" style="display:none;margin-top:16px;border-top:1px solid #e5e7eb;padding-top:14px;">
+      <div style="font-size:0.9rem;font-weight:600;color:#1a3a5c;margin-bottom:10px;">📂 Carga masiva desde Excel</div>
+      <p style="font-size:0.82rem;color:#6b7280;margin-bottom:10px;">
+        El archivo Excel debe tener columnas: <code>DNI</code>, <code>NOMBRE</code>, <code>EMPRESA</code>, <code>CARGO</code>, <code>AREA</code>
+      </p>
+      <div style="margin-bottom:10px;">
+        <label style="font-size:0.85rem;color:#374151;display:block;margin-bottom:6px;">Seleccionar archivo Excel (.xlsx)</label>
+        <input type="file" id="excel-file" accept=".xlsx" onchange="leerExcel(this)" style="font-size:0.85rem;">
+      </div>
+      <div id="excel-preview"></div>
+      <button id="btn-importar" class="btn btn-verde" onclick="importarExcelUI()" style="display:none;margin-top:10px;">Importar trabajadores</button>
+      <div id="excel-resultado" style="font-size:0.85rem;margin-top:8px;min-height:18px;"></div>
+    </div>
   </div>
 
   <!-- ── Acerca del sistema ── -->
@@ -118,6 +162,169 @@ document.addEventListener('DOMContentLoaded', async () => {
   document.getElementById('total-personal-txt').textContent =
     'Lista maestra actual: ' + personal.length + ' trabajador(es)';
 });
+
+// EHS auth gate for new sections
+let ehsAutenticado = false;
+
+async function verificarEHSConfig() {
+  const pass = document.getElementById('ehs-pass-config').value;
+  if (!pass) return;
+  const ok = await DB.ehs.verificar(pass);
+  if (ok) {
+    ehsAutenticado = true;
+    document.getElementById('ehs-login-card').style.display = 'none';
+    document.getElementById('card-gestion-areas').style.display = 'block';
+    document.getElementById('excel-import-section').style.display = 'block';
+    await cargarAreasUI();
+    mostrarToast('Acceso EHS concedido', 'exito');
+  } else {
+    mostrarToast('Contraseña incorrecta', 'error');
+  }
+}
+
+async function cargarAreasUI() {
+  const areas = await DB.areas.todas();
+  const lista = document.getElementById('lista-areas');
+  if (!areas.length) {
+    lista.innerHTML = '<p style="color:#9ca3af;font-size:0.82rem;">No hay áreas registradas. Use el botón Inicializar.</p>';
+    document.getElementById('btn-inicializar-areas').style.display = 'inline-flex';
+    return;
+  }
+  document.getElementById('btn-inicializar-areas').style.display = 'none';
+  lista.innerHTML = areas.map(a => `
+    <div style="display:flex;align-items:center;gap:10px;padding:6px 0;border-bottom:1px solid #e5e7eb;">
+      <span class="badge badge-azul">${a.codigo}</span>
+      <span style="font-size:0.88rem;">${a.nombre}</span>
+      <button class="btn btn-rojo btn-chico" onclick="eliminarAreaUI('${a.id}','${a.codigo}')" style="margin-left:auto;">×</button>
+    </div>`).join('');
+}
+
+async function agregarAreaUI() {
+  const codigo = document.getElementById('area-codigo').value.trim().toUpperCase();
+  const nombre = document.getElementById('area-nombre').value.trim();
+  if (!codigo || !nombre) { mostrarToast('Complete código y nombre', 'advertencia'); return; }
+  document.getElementById('areas-msg').textContent = 'Guardando...';
+  await DB.areas.agregar(codigo, nombre);
+  document.getElementById('area-codigo').value = '';
+  document.getElementById('area-nombre').value = '';
+  document.getElementById('areas-msg').textContent = '';
+  await cargarAreasUI();
+  mostrarToast('Área agregada', 'exito');
+}
+
+async function eliminarAreaUI(id, codigo) {
+  const todos = await DB.personal.todos();
+  const asignados = todos.filter(p => p.area === codigo);
+  if (asignados.length) {
+    mostrarToast(`No se puede eliminar: ${asignados.length} trabajador(es) asignados a ${codigo}`, 'error');
+    return;
+  }
+  if (!confirm(`¿Eliminar el área ${codigo}?`)) return;
+  await DB.areas.eliminar(id);
+  await cargarAreasUI();
+  mostrarToast('Área eliminada', 'exito');
+}
+
+async function inicializarAreasUI() {
+  document.getElementById('areas-msg').textContent = 'Inicializando áreas...';
+  const r = await DB.areas.inicializar();
+  document.getElementById('areas-msg').textContent = r.mensaje;
+  await cargarAreasUI();
+  mostrarToast(r.mensaje, 'exito');
+}
+
+async function migrarTrabajadoresUI() {
+  const btn = event.currentTarget;
+  btn.disabled = true;
+  document.getElementById('areas-msg').textContent = 'Migrando trabajadores...';
+  const r = await DB.personal.migrarAreas('SS.GG');
+  document.getElementById('areas-msg').textContent = `Migración completa: ${r.actualizados} actualizados de ${r.total}`;
+  btn.disabled = false;
+  mostrarToast(`Migración completa: ${r.actualizados} trabajadores actualizados`, 'exito');
+}
+
+// Excel import
+let excelDatos = [];
+
+function leerExcel(input) {
+  const archivo = input.files[0];
+  if (!archivo) return;
+  const reader = new FileReader();
+  reader.onload = function(e) {
+    const data = new Uint8Array(e.target.result);
+    const wb = XLSX.read(data, { type: 'array' });
+    const ws = wb.Sheets[wb.SheetNames[0]];
+    const rows = XLSX.utils.sheet_to_json(ws, { defval: '' });
+    excelDatos = rows.map(r => ({
+      dni:     String(r['DNI'] || r['dni'] || '').trim().padStart(8, '0').slice(-8),
+      nombre:  String(r['NOMBRE'] || r['nombre'] || '').trim().toUpperCase(),
+      empresa: String(r['EMPRESA'] || r['empresa'] || 'APTIM').trim(),
+      cargo:   String(r['CARGO'] || r['cargo'] || '').trim(),
+      area:    String(r['AREA'] || r['area'] || 'SS.GG').trim() || 'SS.GG'
+    })).filter(r => r.dni.length === 8 && r.nombre);
+    mostrarPreviewExcel();
+  };
+  reader.readAsArrayBuffer(archivo);
+}
+
+function mostrarPreviewExcel() {
+  const preview = document.getElementById('excel-preview');
+  const btnImportar = document.getElementById('btn-importar');
+  if (!excelDatos.length) {
+    preview.innerHTML = '<p style="color:#dc2626;font-size:0.82rem;">No se encontraron filas válidas en el archivo.</p>';
+    btnImportar.style.display = 'none';
+    return;
+  }
+  preview.innerHTML = `
+    <div style="overflow-x:auto;margin-top:10px;">
+      <table class="tabla-registro" style="font-size:0.78rem;">
+        <thead><tr><th>DNI</th><th>Nombre</th><th>Empresa</th><th>Cargo</th><th>Área</th></tr></thead>
+        <tbody>${excelDatos.map(r => `<tr><td>${r.dni}</td><td>${r.nombre}</td><td>${r.empresa}</td><td>${r.cargo}</td><td>${r.area}</td></tr>`).join('')}</tbody>
+      </table>
+    </div>`;
+  btnImportar.textContent = `Importar ${excelDatos.length} trabajadores`;
+  btnImportar.style.display = 'inline-flex';
+}
+
+async function importarExcelUI() {
+  const btn = document.getElementById('btn-importar');
+  btn.disabled = true;
+  btn.textContent = 'Importando...';
+  const resultado = document.getElementById('excel-resultado');
+  resultado.textContent = '';
+  let importados = 0, omitidos = 0;
+  const chunks = [];
+  for (let i = 0; i < excelDatos.length; i += 400) chunks.push(excelDatos.slice(i, i + 400));
+  for (const chunk of chunks) {
+    const checks = await Promise.all(chunk.map(r => DB.personal.buscarDNI(r.dni)));
+    const nuevos = chunk.filter((_, i) => !checks[i]);
+    const dup    = chunk.length - nuevos.length;
+    omitidos += dup;
+    if (nuevos.length) {
+      await Promise.all(nuevos.map(r => DB.personal.agregar({
+        dni:     r.dni,
+        nombre:  r.nombre,
+        empresa: r.empresa + ' / ' + r.area,
+        cargo:   r.cargo,
+        area:    r.area,
+        activo:  true
+      })));
+      importados += nuevos.length;
+    }
+  }
+  resultado.textContent = `${importados} importados, ${omitidos} omitidos (duplicados)`;
+  resultado.style.color = '#16a34a';
+  btn.disabled = false;
+  btn.textContent = `Importar ${excelDatos.length} trabajadores`;
+  document.getElementById('excel-file').value = '';
+  excelDatos = [];
+  document.getElementById('excel-preview').innerHTML = '';
+  btn.style.display = 'none';
+  mostrarToast(`Importación completa: ${importados} nuevos, ${omitidos} duplicados`, 'exito');
+  const personal = await DB.personal.todos();
+  const el = document.getElementById('total-personal-txt');
+  if (el) el.textContent = 'Lista maestra actual: ' + personal.length + ' trabajador(es)';
+}
 
 function cambiarPassword() {
   const actual     = document.getElementById('pass-actual').value;

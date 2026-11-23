@@ -18,13 +18,17 @@
 
   <div class="home-screen">
 
-    <div class="home-logo">APTIM PERÚ</div>
+    <div class="home-logo">
+      <div style="background:#fff;border-radius:12px;padding:10px 20px;display:inline-block;box-shadow:0 2px 12px rgba(0,0,0,0.25);">
+        <img src="assets/logo.png" alt="APTIM" style="height:52px;width:auto;display:block;">
+      </div>
+    </div>
     <div class="home-subtitle">Sistema de Charlas de 5 Min</div>
 
     <div class="home-buttons">
 
-      <!-- Nueva Charla — opción principal -->
-      <a href="registro.html" class="btn-home btn-home-primary" id="btn-nueva-charla" onclick="verificarCharlaPendiente(event)">
+      <!-- Nueva Charla -->
+      <a href="registro.html" class="btn-home" id="btn-nueva-charla" onclick="verificarCharlaPendiente(event)">
         <svg width="22" height="22" viewBox="0 0 20 20" fill="currentColor"><path d="M6 2a1 1 0 00-1 1v1H4a2 2 0 00-2 2v11a2 2 0 002 2h12a2 2 0 002-2V6a2 2 0 00-2-2h-1V3a1 1 0 00-2 0v1H7V3a1 1 0 00-1-1zm0 5h8v1H6V7zm0 3h8v1H6v-1zm0 3h5v1H6v-1z"/></svg>
         Nueva Charla
       </a>
@@ -73,6 +77,14 @@
 
 <script src="js/firestore.js"></script>
 <script>
+// Efecto de toque en botones del home
+document.querySelectorAll('.btn-home').forEach(btn => {
+  btn.addEventListener('pointerdown', () => {
+    btn.classList.add('tocado');
+    setTimeout(() => btn.classList.remove('tocado'), 400);
+  });
+});
+
 async function verificarCharlaPendiente(e) {
   e.preventDefault();
   try {
@@ -117,7 +129,7 @@ if ('serviceWorker' in navigator) {
   if ('caches' in window) {
     caches.keys().then(keys => {
       keys.forEach(k => {
-        if (k !== 'charlas-aptim-v58') caches.delete(k);
+        if (k !== 'charlas-aptim-v61') caches.delete(k);
       });
     });
   }

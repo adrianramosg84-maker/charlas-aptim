@@ -350,6 +350,69 @@ const FS = (() => {
   }
 
   // ─────────────────────────────────────────────
+  //  AREAS
+  // ─────────────────────────────────────────────
+  const AREAS_DEFAULT = [
+    { codigo: 'SS.GG', nombre: 'Servicios Generales' },
+    { codigo: 'MEC',   nombre: 'Mecánica' },
+    { codigo: 'INST',  nombre: 'Instrumentación' },
+    { codigo: 'ELE',   nombre: 'Electricidad' },
+    { codigo: 'REP',   nombre: 'Repositorios' },
+    { codigo: 'PROY',  nombre: 'Proyectos' },
+    { codigo: 'EHS',   nombre: 'EHS / Seguridad' }
+  ];
+
+  async function todasAreas() {
+    await inicializar();
+    const snap = await _db.collection('areas').get();
+    return snap.docs.map(d => ({ id: d.id, ...d.data() }));
+  }
+
+  async function agregarArea(codigo, nombre) {
+    await inicializar();
+    const ref = await _db.collection('areas').add({
+      codigo: String(codigo).toUpperCase().trim(),
+      nombre: String(nombre).trim(),
+      creadoEn: firebase.firestore.FieldValue.serverTimestamp()
+    });
+    return ref.id;
+  }
+
+  async function eliminarArea(id) {
+    await inicializar();
+    await _db.collection('areas').doc(id).delete();
+  }
+
+  async function inicializarAreas() {
+    await inicializar();
+    const snap = await _db.collection('areas').limit(1).get();
+    if (!snap.empty) return { creados: 0, mensaje: 'Las áreas ya existen' };
+    const batch = _db.batch();
+    AREAS_DEFAULT.forEach(a => {
+      const ref = _db.collection('areas').doc();
+      batch.set(ref, { ...a, creadoEn: firebase.firestore.FieldValue.serverTimestamp() });
+    });
+    await batch.commit();
+    return { creados: AREAS_DEFAULT.length, mensaje: `${AREAS_DEFAULT.length} áreas creadas` };
+  }
+
+  async function migrarAreas(areaDefault) {
+    await inicializar();
+    const snap = await _db.collection('personal').get();
+    const sinArea = snap.docs.filter(d => !d.data().area);
+    if (!sinArea.length) return { total: snap.docs.length, actualizados: 0 };
+    // Firestore batch limit is 500 ops
+    const chunks = [];
+    for (let i = 0; i < sinArea.length; i += 400) chunks.push(sinArea.slice(i, i + 400));
+    for (const chunk of chunks) {
+      const batch = _db.batch();
+      chunk.forEach(d => batch.update(d.ref, { area: areaDefault }));
+      await batch.commit();
+    }
+    return { total: snap.docs.length, actualizados: sinArea.length };
+  }
+
+  // ─────────────────────────────────────────────
   //  API pública — compatible con el DB anterior
   // ─────────────────────────────────────────────
   return {
@@ -358,9 +421,16 @@ const FS = (() => {
     personal: {
       buscarDNI,
       buscarNombre,
-      todos:    todosPersonal,
-      agregar:  guardarPersonal,
-      eliminar: eliminarPersonal
+      todos:       todosPersonal,
+      agregar:     guardarPersonal,
+      eliminar:    eliminarPersonal,
+      migrarAreas
+    },
+    areas: {
+      todas:       todasAreas,
+      agregar:     agregarArea,
+      eliminar:    eliminarArea,
+      inicializar: inicializarAreas
     },
     charlas: {
       guardar:    guardarCharla,

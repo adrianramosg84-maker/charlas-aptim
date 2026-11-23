@@ -492,7 +492,7 @@ input:focus, select:focus, textarea:focus,
   justify-content: center;
   padding: 24px;
 }
-.home-logo { color: white; font-size: 1.8rem; font-weight: 800; margin-bottom: 8px; text-align: center; }
+.home-logo { margin-bottom: 12px; text-align: center; }
 .home-subtitle { color: rgba(255,255,255,0.75); margin-bottom: 40px; font-size: 0.9rem; text-align: center; }
 .home-buttons { display: flex; flex-direction: column; gap: 12px; width: 100%; max-width: 320px; }
 .btn-home {
@@ -500,22 +500,29 @@ input:focus, select:focus, textarea:focus,
   align-items: center;
   justify-content: center;
   gap: 10px;
-  padding: 16px 24px;
-  border-radius: 8px;
+  padding: 18px 24px;
+  border-radius: 10px;
   font-size: 1rem;
   font-weight: 600;
   cursor: pointer;
-  transition: var(--transition);
-  border: 1px solid rgba(255,255,255,0.4);
-  background: rgba(255,255,255,0.12);
+  transition: background 150ms ease, transform 100ms ease;
+  border: 1.5px solid rgba(255,255,255,0.35);
+  background: rgba(255,255,255,0.13);
   color: white;
   text-decoration: none;
   font-family: inherit;
+  -webkit-tap-highlight-color: transparent;
 }
-.btn-home:hover { background: rgba(255,255,255,0.2); }
-.btn-home.btn-home-primary { background: white; color: #1B3A6B; border-color: white; }
-.btn-home.btn-home-primary:hover { background: #F4F6F9; }
-.home-footer { position: absolute; bottom: 16px; color: rgba(255,255,255,0.5); font-size: 10px; text-align: center; }
+.btn-home:hover { background: rgba(255,255,255,0.22); }
+.btn-home:active,
+.btn-home.tocado {
+  background: rgba(255,255,255,0.95) !important;
+  color: #1B3A6B !important;
+  transform: scale(0.97);
+}
+.btn-home.tocado svg { color: #1B3A6B; fill: #1B3A6B; }
+.btn-home-primary { }  /* ya no diferente, todos iguales */
+.home-footer { margin-top: 32px; color: rgba(255,255,255,0.45); font-size: 10px; text-align: center; }
 
 /* ── Flash de registro ── */
 #registro-flash {
@@ -1008,3 +1015,10 @@ input:focus, select:focus, textarea:focus,
 .oculto { display: none !important; }
 
 #resultado-scan { margin-bottom: 10px; }
+
+/* -- Badge utility classes -- */
+.badge { display:inline-block; padding:2px 8px; border-radius:12px; font-size:0.72rem; font-weight:600; }
+.badge-azul { background:#dbeafe; color:#1e40af; }
+.badge-verde { background:#dcfce7; color:#15803d; }
+.badge-gris { background:#f3f4f6; color:#374151; }
+

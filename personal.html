@@ -61,13 +61,14 @@
             <th>#</th>
             <th>Apellidos y Nombres</th>
             <th>DNI</th>
-            <th>Empresa / Área</th>
+            <th>Empresa</th>
+            <th>Área</th>
             <th>Cargo</th>
             <th style="text-align:center;">Acciones</th>
           </tr>
         </thead>
         <tbody id="tbody-personal">
-          <tr><td colspan="6" style="text-align:center;padding:30px;color:#9ca3af;">
+          <tr><td colspan="7" style="text-align:center;padding:30px;color:#9ca3af;">
             <div class="spinner oscuro" style="margin:0 auto 8px;"></div>
             Cargando desde Firestore...
           </td></tr>
@@ -95,6 +96,13 @@
     <div class="form-grupo">
       <label>Empresa / Área</label>
       <input type="text" id="p-empresa" value="APTIM / SS.GG">
+    </div>
+    <div class="form-grupo">
+      <label>Área <span class="req">*</span></label>
+      <select id="p-area" style="width:100%;padding:10px 14px;border:1.5px solid #d1d5db;border-radius:8px;font-size:0.9rem;background:#fff;">
+        <option value="">-- Seleccione área --</option>
+      </select>
+      <div class="error-msg" id="p-area-err">El área es obligatoria.</div>
     </div>
     <div class="form-grupo">
       <label>Cargo <span class="req">*</span></label>
@@ -156,7 +164,8 @@ function filtrar(texto) {
     p.nombre.toLowerCase().includes(t) ||
     String(p.dni).includes(t) ||
     (p.cargo||'').toLowerCase().includes(t) ||
-    (p.empresa||'').toLowerCase().includes(t)
+    (p.empresa||'').toLowerCase().includes(t) ||
+    (p.area||'').toLowerCase().includes(t)
   );
   renderizar();
 }
@@ -169,7 +178,7 @@ function limpiarBusqueda() {
 function renderizar() {
   const tbody = document.getElementById('tbody-personal');
   if (!filtrados.length) {
-    tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;padding:30px;color:#9ca3af;">No se encontraron trabajadores</td></tr>';
+    tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;padding:30px;color:#9ca3af;">No se encontraron trabajadores</td></tr>';
     return;
   }
   tbody.innerHTML = filtrados.map((p,i) => `
@@ -178,6 +187,7 @@ function renderizar() {
       <td style="font-size:0.82rem;font-weight:600;">${p.nombre}</td>
       <td style="font-size:0.82rem;">${p.dni}</td>
       <td style="font-size:0.78rem;color:#6b7280;">${p.empresa||'—'}</td>
+      <td><span class="badge badge-azul" style="font-size:0.72rem;">${p.area||'—'}</span></td>
       <td style="font-size:0.78rem;">${p.cargo||'—'}</td>
       <td style="text-align:center;">
         <div style="display:flex;gap:6px;justify-content:center;">
@@ -188,7 +198,7 @@ function renderizar() {
     </tr>`).join('');
 }
 
-function abrirModalNuevo() {
+async function abrirModalNuevo() {
   modoEdicion = false; dniEditando = null;
   document.getElementById('modal-titulo-personal').textContent = '➕ Agregar Trabajador';
   document.getElementById('p-nombre').value  = '';
@@ -196,11 +206,12 @@ function abrirModalNuevo() {
   document.getElementById('p-empresa').value = 'APTIM / SS.GG';
   document.getElementById('p-cargo').value   = '';
   limpiarErrores();
+  await cargarSelectAreas('');
   document.getElementById('modal-personal').classList.add('visible');
   setTimeout(() => document.getElementById('p-nombre').focus(), 200);
 }
 
-function abrirModalEditar(dni) {
+async function abrirModalEditar(dni) {
   const p = todosPersonal.find(x => String(x.dni) === String(dni));
   if (!p) return;
   modoEdicion = true; dniEditando = String(dni);
@@ -210,6 +221,7 @@ function abrirModalEditar(dni) {
   document.getElementById('p-empresa').value = p.empresa || 'APTIM / SS.GG';
   document.getElementById('p-cargo').value   = p.cargo   || '';
   limpiarErrores();
+  await cargarSelectAreas(p.area || '');
   document.getElementById('modal-personal').classList.add('visible');
 }
 
@@ -218,7 +230,7 @@ function cerrarModal() {
 }
 
 function limpiarErrores() {
-  ['p-nombre-err','p-dni-err','p-cargo-err'].forEach(id =>
+  ['p-nombre-err','p-dni-err','p-cargo-err','p-area-err'].forEach(id =>
     document.getElementById(id).classList.remove('visible'));
   ['p-nombre','p-dni','p-cargo'].forEach(id =>
     document.getElementById(id).classList.remove('error'));
@@ -231,10 +243,12 @@ async function guardarPersonal() {
   const dni     = document.getElementById('p-dni').value.trim();
   const empresa = document.getElementById('p-empresa').value.trim() || 'APTIM / SS.GG';
   const cargo   = document.getElementById('p-cargo').value.trim();
+  const area    = document.getElementById('p-area').value.trim();
 
   if (!nombre) { document.getElementById('p-nombre').classList.add('error'); document.getElementById('p-nombre-err').classList.add('visible'); ok=false; }
   if (!dni)    { document.getElementById('p-dni').classList.add('error');    document.getElementById('p-dni-err').classList.add('visible');    ok=false; }
   if (!cargo)  { document.getElementById('p-cargo').classList.add('error');  document.getElementById('p-cargo-err').classList.add('visible');  ok=false; }
+  if (!area)   { document.getElementById('p-area-err').classList.add('visible'); ok=false; }
 
   if (!ok) return;
 
@@ -250,7 +264,7 @@ async function guardarPersonal() {
   }
 
   mostrarToast('Guardando...', 'info', 1500);
-  await DB.personal.agregar({ dni: String(dni), nombre, empresa, cargo });
+  await DB.personal.agregar({ dni: String(dni), nombre, empresa, cargo, area });
   cerrarModal();
   await cargarPersonal();
   mostrarToast(modoEdicion ? '✅ Trabajador actualizado' : '✅ Trabajador agregado', 'exito');
@@ -276,6 +290,29 @@ async function confirmarEliminar() {
   cerrarModalEliminar();
   await cargarPersonal();
   mostrarToast('✅ Trabajador eliminado de la lista', 'exito');
+}
+
+async function cargarSelectAreas(valorActual) {
+  const sel = document.getElementById('p-area');
+  sel.innerHTML = '<option value="">-- Seleccione área --</option>';
+  try {
+    const areas = await DB.areas.todas();
+    areas.forEach(a => {
+      const opt = document.createElement('option');
+      opt.value = a.codigo;
+      opt.textContent = a.codigo + ' — ' + a.nombre;
+      if (a.codigo === valorActual) opt.selected = true;
+      sel.appendChild(opt);
+    });
+  } catch(e) {
+    // fallback: load default areas if DB.areas not ready
+    ['SS.GG','MEC','INST','ELE','REP','PROY','EHS'].forEach(c => {
+      const opt = document.createElement('option');
+      opt.value = c; opt.textContent = c;
+      if (c === valorActual) opt.selected = true;
+      sel.appendChild(opt);
+    });
+  }
 }
 
 async function exportarCSV() {
