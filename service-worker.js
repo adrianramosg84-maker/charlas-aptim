@@ -1,9 +1,9 @@
 ﻿/**
- * service-worker.js v54
+ * service-worker.js v72
  * APTIM PERÚ S.A.C.
  */
 
-const CACHE_NAME = 'charlas-aptim-v70';
+const CACHE_NAME = 'charlas-aptim-v72';
 
 const ARCHIVOS = [
   './',

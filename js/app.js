@@ -33,14 +33,34 @@ const ICONS = {
   download: `<svg width="20" height="20" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M3 17a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1zm3.293-7.707a1 1 0 011.414 0L9 10.586V3a1 1 0 112 0v7.586l1.293-1.293a1 1 0 111.414 1.414l-3 3a1 1 0 01-1.414 0l-3-3a1 1 0 010-1.414z" clip-rule="evenodd"/></svg>`,
   upload: `<svg width="20" height="20" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M3 17a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1zM6.293 6.707a1 1 0 010-1.414l3-3a1 1 0 011.414 0l3 3a1 1 0 01-1.414 1.414L11 5.414V13a1 1 0 11-2 0V5.414L7.707 6.707a1 1 0 01-1.414 0z" clip-rule="evenodd"/></svg>`,
   key: `<svg width="20" height="20" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M18 8a6 6 0 01-7.743 5.743L10 14l-1 1-1 1H6v2H2v-4l4.257-4.257A6 6 0 1118 8zm-6-4a1 1 0 100 2 2 2 0 012 2 1 1 0 102 0 4 4 0 00-4-4z" clip-rule="evenodd"/></svg>`,
-  logout: `<svg width="20" height="20" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M3 3a1 1 0 00-1 1v12a1 1 0 102 0V4a1 1 0 00-1-1zm10.293 9.293a1 1 0 001.414 1.414l3-3a1 1 0 000-1.414l-3-3a1 1 0 10-1.414 1.414L14.586 9H7a1 1 0 100 2h7.586l-1.293 1.293z" clip-rule="evenodd"/></svg>`
+  logout: `<svg width="20" height="20" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M3 3a1 1 0 00-1 1v12a1 1 0 102 0V4a1 1 0 00-1-1zm10.293 9.293a1 1 0 001.414 1.414l3-3a1 1 0 000-1.414l-3-3a1 1 0 10-1.414 1.414L14.586 9H7a1 1 0 100 2h7.586l-1.293 1.293z" clip-rule="evenodd"/></svg>`,
+  search: `<svg width="20" height="20" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M8 4a4 4 0 100 8 4 4 0 000-8zM2 8a6 6 0 1110.47 4.47l3.53 3.53a1 1 0 01-1.414 1.414l-3.53-3.53A6 6 0 012 8z" clip-rule="evenodd"/></svg>`,
+  folder: `<svg width="20" height="20" viewBox="0 0 20 20" fill="currentColor"><path d="M2 6a2 2 0 012-2h4l2 2h6a2 2 0 012 2v6a2 2 0 01-2 2H4a2 2 0 01-2-2V6z"/></svg>`,
+  building: `<svg width="20" height="20" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M4 2a1 1 0 011-1h10a1 1 0 011 1v16h-2V3H5v15H3V2h1zm2 3h6v2H6V5zm0 4h6v2H6v9zm0 4h4v2H6v-2z" clip-rule="evenodd"/></svg>`,
+  refresh: `<svg width="20" height="20" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M4 2a1 1 0 011 1v1.586l1.293-1.293a7 7 0 111.414 10.5 1 1 0 01-1.414-1.416A5 5 0 1011 5a4.98 4.98 0 00-3.4 1.33L6.414 7.5H8a1 1 0 110 2H4a1 1 0 01-1-1V4.5V3a1 1 0 011-1z" clip-rule="evenodd"/></svg>`,
+  pin: `<svg width="20" height="20" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M5.05 4.05a7 7 0 119.9 9.9L10 20l-4.95-6.05a7 7 0 010-9.9zM10 11a2 2 0 100-4 2 2 0 000 4z" clip-rule="evenodd"/></svg>`,
+  save: `<svg width="20" height="20" viewBox="0 0 20 20" fill="currentColor"><path d="M4 3a1 1 0 00-1 1v12a1 1 0 001 1h12a1 1 0 001-1V6.414L13.586 3H4zm7 2v3h3l-3-3zM5 8h6v2H5V8zm0 4h8v2H5v-2z"/></svg>`,
+  repeat: `<svg width="20" height="20" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M4 2a1 1 0 011 1v2.586A6.95 6.95 0 0110 3.05c2.9 0 5.36 1.767 6.43 4.28a1 1 0 01-1.85.74A5.05 5.05 0 006 7.414V9h2l-3.293 3.293L1 9h3V3a1 1 0 011-1zm12 14a1 1 0 01-1 1v-2.586A6.95 6.95 0 0110 16.95c-2.9 0-5.36-1.767-6.43-4.28a1 1 0 011.85-.74A5.05 5.05 0 0014 12.586V11h-2l3.293-3.293L19 11h-3v6a1 1 0 01-1 1z" clip-rule="evenodd"/></svg>`,
+  lock: `<svg width="20" height="20" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M5 9V7a5 5 0 0110 0v2h1a2 2 0 012 2v6a2 2 0 01-2 2H4a2 2 0 01-2-2v-6a2 2 0 012-2h1zm2-2a3 3 0 116 0v4H7V7z" clip-rule="evenodd"/></svg>`,
+  warning: `<svg width="20" height="20" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M8.257 3.099c.765-1.36 2.722-1.36 3.486 0l5.58 9.92c.75 1.334-.213 2.98-1.742 2.98H4.42c-1.53 0-2.493-1.646-1.743-2.98l5.58-9.92zM11 13a1 1 0 11-2 0 1 1 0 012 0zm-1-8a1 1 0 00-1 1v3a1 1 0 002 0V6a1 1 0 00-1-1z" clip-rule="evenodd"/></svg>`,
+  close: `<svg width="20" height="20" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z" clip-rule="evenodd"/></svg>`,
+  info: `<svg width="20" height="20" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z" clip-rule="evenodd"/></svg>`,
+  fingerprint: `<svg width="20" height="20" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M10 2a8 8 0 00-8 8 1 1 0 102 0 6 6 0 0112 0 1 1 0 002 0 8 8 0 00-8-8zm0 4a4 4 0 00-4 4v4a1 1 0 102 0v-4a2 2 0 114 0v2a1 1 0 102 0v-2a4 4 0 00-4-4zm0 8a1 1 0 100 2 1 1 0 000-2z" clip-rule="evenodd"/></svg>`
 };
+
+// Devuelve un icono de ICONS escalado al tamaño indicado (px)
+function iconoSvg(nombre, size = 16) {
+  const svg = ICONS[nombre];
+  if (!svg) return '';
+  if (size === 20) return svg;
+  return svg.replace(/width="20" height="20"/, `width="${size}" height="${size}"`);
+}
 
 // ─────────────────────────────────────────────
 //  Toast global
 // ─────────────────────────────────────────────
 function mostrarToast(mensaje, tipo = 'info', duracion = 3500) {
-  const iconos = { exito: '✅', error: '❌', aviso: '⚠️', info: 'ℹ️' };
+  const iconos = { exito: iconoSvg('check'), error: iconoSvg('close'), aviso: iconoSvg('warning'), info: iconoSvg('info') };
   let container = document.getElementById('toast-container');
   if (!container) {
     container = document.createElement('div');
@@ -50,7 +70,7 @@ function mostrarToast(mensaje, tipo = 'info', duracion = 3500) {
   }
   const el = document.createElement('div');
   el.className = `toast ${tipo}`;
-  el.innerHTML = `<span class="toast-icono">${iconos[tipo] || 'ℹ️'}</span><span>${mensaje}</span>`;
+  el.innerHTML = `<span class="toast-icono">${iconos[tipo] || iconos.info}</span><span>${mensaje}</span>`;
   container.appendChild(el);
   setTimeout(() => {
     el.style.transition = 'opacity 0.3s';
@@ -157,3 +177,14 @@ const EMPRESA = {
 };
 
 window.EMPRESA = EMPRESA;
+
+// ─────────────────────────────────────────────
+//  Efecto de toque (.tocado) en todos los botones
+// ─────────────────────────────────────────────
+document.addEventListener('pointerdown', function(e) {
+  const btn = e.target.closest('.btn, .btn-nav, .btn-home');
+  if (btn) {
+    btn.classList.add('tocado');
+    setTimeout(() => btn.classList.remove('tocado'), 400);
+  }
+});

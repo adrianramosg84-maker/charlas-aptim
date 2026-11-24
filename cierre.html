@@ -8,7 +8,7 @@
   <title>Datos de la Charla — APTIM PERÚ</title>
   <link rel="stylesheet" href="css/styles.css">
   <link rel="manifest" href="manifest.json">
-  <meta name="theme-color" content="#1a3a5c">
+  <meta name="theme-color" content="#1B3A6B">
   <link rel="apple-touch-icon" href="assets/icon-192.png">
 </head>
 <body>
@@ -16,7 +16,9 @@
 <!-- ENCABEZADO -->
 <header class="header">
   <div class="header-logo">
-    <img src="assets/logo.png" alt="APTIM" style="height:34px;width:auto;">
+    <div style="background:#fff;border-radius:8px;padding:4px 10px;display:inline-block;box-shadow:0 1px 4px rgba(0,0,0,0.15);">
+      <img src="assets/logo.png" alt="APTIM" style="height:28px;width:auto;display:block;">
+    </div>
   </div>
   <div class="header-texto">
     <h1>Datos de la Charla</h1>
@@ -32,7 +34,7 @@
   <!-- Resumen de asistentes -->
   <div class="card" style="margin-top:16px;background:linear-gradient(135deg,#f0fdf4,#dcfce7);border:1.5px solid #86efac;">
     <div style="display:flex;align-items:center;gap:14px;">
-      <div style="font-size:2.5rem;">✅</div>
+      <div style="line-height:0;color:#15803d;"><svg width="40" height="40" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"/></svg></div>
       <div>
         <div style="font-size:1.1rem;font-weight:800;color:#15803d;" id="resumen-total">0 asistentes registrados</div>
         <div style="font-size:0.82rem;color:#6b7280;margin-top:2px;" id="resumen-paginas">1 página del formato</div>
@@ -42,7 +44,7 @@
 
   <!-- Datos del entrenamiento -->
   <div class="card" style="margin-top:12px;">
-    <div class="card-titulo"><span class="icono">📅</span> Datos del Entrenamiento</div>
+    <div class="card-titulo"><span class="icono"><svg width="18" height="18" viewBox="0 0 20 20" fill="currentColor" style="vertical-align:-3px;margin-right:4px;"><path fill-rule="evenodd" d="M6 2a1 1 0 00-1 1v1H4a2 2 0 00-2 2v10a2 2 0 002 2h12a2 2 0 002-2V6a2 2 0 00-2-2h-1V3a1 1 0 10-2 0v1H7V3a1 1 0 00-1-1zm0 5h8v1H6V7zm-2 3h12v1H4v-1zm0 3h8v1H4v-1z" clip-rule="evenodd"/></svg></span> Datos del Entrenamiento</div>
 
     <div class="form-grupo">
       <label for="fecha">Fecha</label>
@@ -61,7 +63,7 @@
 
     <div class="form-grupo" id="area-grupo" style="display:none;">
       <label>Área</label>
-      <div id="area-display" style="padding:10px 12px;border:1.5px solid #d1d5db;border-radius:8px;font-size:0.95rem;color:#1a3a5c;background:#f9fafb;"></div>
+      <div id="area-display" style="padding:10px 12px;border:1.5px solid #d1d5db;border-radius:8px;font-size:0.95rem;color:#1B3A6B;background:#f9fafb;"></div>
     </div>
 
     <div class="form-grupo">
@@ -89,14 +91,14 @@
 
   <!-- Capacitador -->
   <div class="card" style="margin-top:12px;">
-    <div class="card-titulo"><span class="icono">👤</span> Capacitador del Día</div>
+    <div class="card-titulo"><span class="icono"><svg width="18" height="18" viewBox="0 0 20 20" fill="currentColor" style="vertical-align:-3px;margin-right:4px;"><path fill-rule="evenodd" d="M10 9a3 3 0 100-6 3 3 0 000 6zm-7 9a7 7 0 1114 0H3z" clip-rule="evenodd"/></svg></span> Capacitador del Día</div>
 
     <!-- Selector Interno / Externo -->
     <div class="form-grupo">
       <label>Tipo de Capacitador</label>
       <div class="checkgroup" id="cap-tipo-selector">
-        <div class="check-item marcado" data-valor="interno" id="cap-op-interno">🏢 Interno (con DNI)</div>
-        <div class="check-item" data-valor="externo" id="cap-op-externo">📋 Externo (temporal)</div>
+        <div class="check-item marcado" data-valor="interno" id="cap-op-interno"><svg width="14" height="14" viewBox="0 0 20 20" fill="currentColor" style="vertical-align:-2px;margin-right:3px;"><path fill-rule="evenodd" d="M4 2a1 1 0 011-1h10a1 1 0 011 1v16h-2V3H5v15H3V2h1zm2 3h6v2H6V5zm0 4h6v2H6v9zm0 4h4v2H6v-2z" clip-rule="evenodd"/></svg> Interno (con DNI)</div>
+        <div class="check-item" data-valor="externo" id="cap-op-externo"><svg width="14" height="14" viewBox="0 0 20 20" fill="currentColor" style="vertical-align:-2px;margin-right:3px;"><path fill-rule="evenodd" d="M4 4a2 2 0 012-2h4.586A2 2 0 0112 2.586L15.414 6A2 2 0 0116 7.414V16a2 2 0 01-2 2H6a2 2 0 01-2-2V4zm2 6a1 1 0 011-1h6a1 1 0 110 2H7a1 1 0 01-1-1zm1 3a1 1 0 100 2h6a1 1 0 100-2H7z" clip-rule="evenodd"/></svg> Externo (temporal)</div>
       </div>
     </div>
 
@@ -105,7 +107,7 @@
       <label for="cap-dni">DNI del Capacitador <span class="req">*</span></label>
       <div style="display:flex;gap:8px;">
         <input type="text" id="cap-dni" placeholder="Ingrese DNI" autocomplete="off" inputmode="numeric" style="flex:1;" onkeydown="if(event.key==='Enter'){event.preventDefault();buscarCapacitadorDNI();}">
-        <button type="button" class="btn btn-primario" onclick="buscarCapacitadorDNI()" style="white-space:nowrap;padding:10px 16px;">🔍 Buscar</button>
+        <button type="button" class="btn btn-primario" onclick="buscarCapacitadorDNI()" style="white-space:nowrap;padding:10px 16px;"><svg width="16" height="16" viewBox="0 0 20 20" fill="currentColor" style="vertical-align:-3px;margin-right:4px;"><path fill-rule="evenodd" d="M8 4a4 4 0 100 8 4 4 0 000-8zM2 8a6 6 0 1110.47 4.47l3.53 3.53a1 1 0 01-1.414 1.414l-3.53-3.53A6 6 0 012 8z" clip-rule="evenodd"/></svg> Buscar</button>
       </div>
     </div>
 
@@ -130,11 +132,11 @@
         <canvas id="canvas-capacitador" height="120"></canvas>
         <img id="firma-cap-img" alt="Firma guardada" style="display:none;width:100%;height:120px;object-fit:contain;">
         <div class="firma-placeholder">
-          <span class="icono-firma">✍️</span>
+          <span class="icono-firma" style="display:inline-flex;"><svg width="28" height="28" viewBox="0 0 20 20" fill="currentColor"><path d="M13.586 3.586a2 2 0 112.828 2.828l-.793.793-2.828-2.828.793-.793zm-2.207 2.207L3 14.172V17h2.828l8.38-8.379-2.83-2.828z"/></svg></span>
           <span>Firme aquí con el dedo</span>
         </div>
       </div>
-      <button class="btn-limpiar-firma" onclick="limpiarFirmaCap()">🗑 Limpiar</button>
+      <button class="btn-limpiar-firma" onclick="limpiarFirmaCap()"><svg width="14" height="14" viewBox="0 0 20 20" fill="currentColor" style="vertical-align:-2px;margin-right:3px;"><path fill-rule="evenodd" d="M9 2a1 1 0 00-.894.553L7.382 4H4a1 1 0 000 2v10a2 2 0 002 2h8a2 2 0 002-2V6a1 1 0 100-2h-3.382l-.724-1.447A1 1 0 0011 2H9zM7 8a1 1 0 012 0v6a1 1 0 11-2 0V8zm5-1a1 1 0 00-1 1v6a1 1 0 102 0V8a1 1 0 00-1-1z" clip-rule="evenodd"/></svg> Limpiar</button>
       <div class="error-msg" id="firma-cap-error">La firma es obligatoria.</div>
     </div>
   </div>
@@ -145,7 +147,7 @@
       ← Volver
     </button>
     <button class="btn btn-verde btn-grande" style="flex:1;" onclick="generarPDF()">
-      📄 GENERAR PDF Y FINALIZAR
+      <svg width="16" height="16" viewBox="0 0 20 20" fill="currentColor" style="vertical-align:-3px;margin-right:4px;"><path fill-rule="evenodd" d="M4 4a2 2 0 012-2h4.586A2 2 0 0112 2.586L15.414 6A2 2 0 0116 7.414V16a2 2 0 01-2 2H6a2 2 0 01-2-2V4zm4 9a1 1 0 100 2h4a1 1 0 100-2H8zm-1-3a1 1 0 011-1h2a1 1 0 110 2H8a1 1 0 01-1-1z" clip-rule="evenodd"/></svg> GENERAR PDF Y FINALIZAR
     </button>
   </div>
 
@@ -163,17 +165,17 @@
 <!-- MODAL NUEVA CHARLA CON MISMA LISTA -->
 <div id="modal-nueva-charla" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.65);z-index:999;align-items:center;justify-content:center;padding:16px;">
   <div style="background:#fff;border-radius:14px;padding:24px;max-width:380px;width:100%;box-shadow:0 8px 32px rgba(0,0,0,0.3);">
-    <div style="font-size:2rem;text-align:center;margin-bottom:10px;">✅</div>
-    <h3 style="font-size:1rem;font-weight:700;color:#1a3a5c;text-align:center;margin-bottom:6px;">PDF generado correctamente</h3>
+    <div style="line-height:0;text-align:center;margin-bottom:10px;color:#16a34a;"><svg width="32" height="32" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"/></svg></div>
+    <h3 style="font-size:1rem;font-weight:700;color:#1B3A6B;text-align:center;margin-bottom:6px;">PDF generado correctamente</h3>
     <p style="font-size:0.85rem;color:#6b7280;text-align:center;margin-bottom:20px;">
       ¿Desea registrar otra charla con los <strong>mismos asistentes</strong>?
     </p>
     <div style="display:flex;flex-direction:column;gap:10px;">
       <button onclick="nuevaCharlaConMismaLista()" style="background:#2563a8;color:#fff;border:none;border-radius:8px;padding:14px;font-size:0.95rem;font-weight:700;cursor:pointer;">
-        📋 Sí, nueva charla mismo grupo
+        <svg width="16" height="16" viewBox="0 0 20 20" fill="currentColor" style="vertical-align:-3px;margin-right:4px;"><path fill-rule="evenodd" d="M4 4a2 2 0 012-2h4.586A2 2 0 0112 2.586L15.414 6A2 2 0 0116 7.414V16a2 2 0 01-2 2H6a2 2 0 01-2-2V4zm2 6a1 1 0 011-1h6a1 1 0 110 2H7a1 1 0 01-1-1zm1 3a1 1 0 100 2h6a1 1 0 100-2H7z" clip-rule="evenodd"/></svg> Sí, nueva charla mismo grupo
       </button>
       <button onclick="irAlHistorial()" style="background:#f3f4f6;color:#374151;border:1px solid #d1d5db;border-radius:8px;padding:14px;font-size:0.95rem;font-weight:600;cursor:pointer;">
-        📂 No, ir al historial
+        <svg width="16" height="16" viewBox="0 0 20 20" fill="currentColor" style="vertical-align:-3px;margin-right:4px;"><path d="M2 6a2 2 0 012-2h4l2 2h6a2 2 0 012 2v6a2 2 0 01-2 2H4a2 2 0 01-2-2V6z"/></svg> No, ir al historial
       </button>
     </div>
   </div>
@@ -344,8 +346,8 @@ async function buscarCapacitadorDNI() {
       firmaCapDataURL = firmaExistente.firma_base64;
       firmaCapPermanenteUsada = true;
       mostrarFirmaCapacitador(firmaExistente.firma_base64);
-      document.getElementById('firma-cap-label').textContent = '✅ Firma guardada usada';
-      mostrarToast('✅ Firma guardada usada', 'exito', 3000);
+      document.getElementById('firma-cap-label').textContent = 'Firma guardada usada';
+      mostrarToast('Firma guardada usada', 'exito', 3000);
     } else {
       // Caso B: no tiene firma → canvas libre para firmar
       firmaCapPermanenteUsada = false;
@@ -426,7 +428,7 @@ async function generarPDF() {
       firmaCapDataURL && firmaCapDataURL !== '__timestamp__') {
     try {
       await DB.firmas.guardar(capDNI, firmaCapDataURL);
-      mostrarToast('✅ Firma guardada permanentemente', 'exito', 3000);
+      mostrarToast('Firma guardada permanentemente', 'exito', 3000);
     } catch (e) {
       console.warn('No se pudo guardar firma permanente del capacitador:', e);
     }
@@ -493,7 +495,7 @@ async function generarPDF() {
     GenerarPDF.descargar(pdfBlob, nombrePDF);
 
     overlay.style.display = 'none';
-    mostrarToast('✅ PDF descargado correctamente', 'exito', 4000);
+    mostrarToast('PDF descargado correctamente', 'exito', 4000);
 
     // Limpiar sessionStorage de esta charla
     sessionStorage.removeItem('charla_id_activa');
@@ -510,7 +512,7 @@ async function generarPDF() {
   } catch(err) {
     overlay.style.display = 'none';
     console.error('Error generando PDF:', err);
-    mostrarToast('❌ Error: ' + err.message, 'error', 6000);
+    mostrarToast('Error: ' + err.message, 'error', 6000);
   }
 }
 
@@ -568,7 +570,7 @@ async function nuevaCharlaConMismaLista() {
 
   } catch(err) {
     console.error('Error nueva charla:', err);
-    mostrarToast('❌ Error: ' + err.message, 'error', 5000);
+    mostrarToast('Error: ' + err.message, 'error', 5000);
     setTimeout(() => window.location.href = 'historial.html', 3000);
   }
 }
@@ -579,11 +581,11 @@ function irAlHistorial() {
 }
 
 function mostrarToast(msg, tipo, dur) {
-  const ic = { exito:'✅', error:'❌', aviso:'⚠️', info:'ℹ️' };
+  const ic = { exito: iconoSvg('check'), error: iconoSvg('close'), aviso: iconoSvg('warning'), info: iconoSvg('info') };
   const c  = document.getElementById('toast-container');
   const el = document.createElement('div');
   el.className = 'toast ' + (tipo||'info');
-  el.innerHTML = '<span class="toast-icono">' + (ic[tipo]||'ℹ️') + '</span><span>' + msg + '</span>';
+  el.innerHTML = '<span class="toast-icono">' + (ic[tipo]||ic.info) + '</span><span>' + msg + '</span>';
   c.appendChild(el);
   setTimeout(() => el.remove(), dur || 3500);
 }

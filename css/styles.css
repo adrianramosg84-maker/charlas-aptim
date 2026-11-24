@@ -482,6 +482,22 @@ input:focus, select:focus, textarea:focus,
 .btn-grande    { padding: 16px 28px; font-size: 1rem; border-radius: var(--radius-card); }
 .btn-chico     { padding: 6px 12px; font-size: 0.82rem; }
 
+/* ── Efecto de toque (.tocado) en todos los botones ── */
+.btn:active,
+.btn-nav:active,
+.check-item:active {
+  background: rgba(255,255,255,0.95) !important;
+  color: #1B3A6B !important;
+  transform: scale(0.97);
+  transition: all 100ms ease;
+}
+.btn.tocado,
+.btn-nav.tocado {
+  background: rgba(255,255,255,0.95) !important;
+  color: #1B3A6B !important;
+  transform: scale(0.97);
+}
+
 /* ── Pantalla de inicio (index.html) ── */
 .home-screen {
   min-height: 100vh;
