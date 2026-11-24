@@ -1,11 +1,11 @@
-ï»¿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="es">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
-  <title>Charlas 5 Min â€” APTIM PERÃš</title>
+  <title>Capacitaciones y Charlas — APTIM PERÚ</title>
   <link rel="stylesheet" href="css/styles.css">
   <link rel="manifest" href="manifest.json">
   <meta name="theme-color" content="#1B3A6B">
@@ -23,7 +23,7 @@
         <img src="assets/logo.png" alt="APTIM" style="height:52px;width:auto;display:block;">
       </div>
     </div>
-    <div class="home-subtitle">Sistema de Charlas de 5 Min</div>
+    <div class="home-subtitle">Sistema de Capacitaciones y Charlas</div>
 
     <div class="home-buttons">
 
@@ -45,15 +45,15 @@
         Historial
       </a>
 
-      <!-- ConfiguraciÃ³n -->
+      <!-- Configuración -->
       <a href="configuracion.html" class="btn-home">
         <svg width="22" height="22" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M11.49 3.17c-.38-1.56-2.6-1.56-2.98 0a1.532 1.532 0 01-2.286.948c-1.372-.836-2.942.734-2.106 2.106.54.886.061 2.042-.947 2.287-1.561.379-1.561 2.6 0 2.978a1.532 1.532 0 01.947 2.287c-.836 1.372.734 2.942 2.106 2.106a1.532 1.532 0 012.287.947c.379 1.561 2.6 1.561 2.978 0a1.533 1.533 0 012.287-.947c1.372.836 2.942-.734 2.106-2.106a1.533 1.533 0 01.947-2.287c1.561-.379 1.561-2.6 0-2.978a1.532 1.532 0 01-.947-2.287c.836-1.372-.734-2.942-2.106-2.106a1.532 1.532 0 01-2.287-.947zM10 13a3 3 0 100-6 3 3 0 000 6z" clip-rule="evenodd"/></svg>
-        ConfiguraciÃ³n
+        Configuración
       </a>
 
     </div>
 
-    <div class="home-footer">Creado por <strong>AR Tecnology</strong> Â· Industrial engineering software</div>
+    <div class="home-footer">Creado por <strong>AR Tecnology</strong> · Industrial engineering software</div>
 
   </div>
 
@@ -100,7 +100,7 @@ async function verificarCharlaPendiente(e) {
     if (pendiente) {
       const total = pendiente.totalAsistentes || 0;
       document.getElementById('pendiente-info').textContent =
-        'Tiene una charla abierta con ' + total + ' asistente' + (total !== 1 ? 's' : '') + ' registrado' + (total !== 1 ? 's' : '') + '. Â¿QuÃ© desea hacer?';
+        'Tiene una charla abierta con ' + total + ' asistente' + (total !== 1 ? 's' : '') + ' registrado' + (total !== 1 ? 's' : '') + '. ¿Qué desea hacer?';
       const modal = document.getElementById('modal-pendiente');
       modal.style.display = 'flex';
       window._charlaPendienteId = pendiente.id;
@@ -135,7 +135,7 @@ if ('serviceWorker' in navigator) {
   if ('caches' in window) {
     caches.keys().then(keys => {
       keys.forEach(k => {
-        if (k !== 'charlas-aptim-v72') caches.delete(k);
+        if (k !== 'charlas-aptim-v75') caches.delete(k);
       });
     });
   }

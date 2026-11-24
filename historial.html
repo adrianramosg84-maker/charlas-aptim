@@ -1,10 +1,10 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="es">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <meta name="mobile-web-app-capable" content="yes">
-  <title>Historial — APTIM PERÚ</title>
+  <title>Historial � APTIM PER�</title>
   <link rel="stylesheet" href="css/styles.css">
 
   <!-- PWA -->
@@ -18,7 +18,7 @@
 </head>
 <body>
 
-<!-- ═══ ENCABEZADO ═══ -->
+<!-- --- ENCABEZADO --- -->
 <header class="header">
   <div class="header-logo">
     <div style="background:#fff;border-radius:8px;padding:4px 10px;display:inline-block;box-shadow:0 1px 4px rgba(0,0,0,0.15);">
@@ -27,7 +27,7 @@
   </div>
   <div class="header-texto">
     <h1>Historial de Charlas</h1>
-    <p>APTIM PERÚ S.A.C. — Acceso HSE</p>
+    <p>APTIM PER� S.A.C. � Acceso HSE</p>
   </div>
   <nav class="header-nav">
     <a href="index.html" class="btn-nav">Inicio</a>
@@ -37,20 +37,20 @@
   </nav>
 </header>
 
-<!-- ═══ PANTALLA DE LOGIN HSE ═══ -->
+<!-- --- PANTALLA DE LOGIN HSE --- -->
 <div id="pantalla-login">
   <div class="login-ehs">
     <div class="card">
       <div class="login-logo"><svg width="48" height="48" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M5 9V7a5 5 0 0110 0v2h1a2 2 0 012 2v6a2 2 0 01-2 2H4a2 2 0 01-2-2v-6a2 2 0 012-2h1zm2-2a3 3 0 116 0v4H7V7z" clip-rule="evenodd"/></svg></div>
       <h2>Acceso HSE</h2>
-      <p>Ingrese la contraseña para acceder al historial de charlas</p>
+      <p>Ingrese la contrase�a para acceder al historial de charlas</p>
 
       <div class="form-grupo">
-        <label for="input-pass">Contraseña</label>
+        <label for="input-pass">Contrase�a</label>
         <input type="password" id="input-pass"
-               placeholder="Contraseña HSE"
+               placeholder="Contrase�a HSE"
                onkeydown="if(event.key==='Enter') verificarAcceso()">
-        <div class="error-msg" id="pass-error">Contraseña incorrecta.</div>
+        <div class="error-msg" id="pass-error">Contrase�a incorrecta.</div>
       </div>
 
       <button class="btn btn-primario btn-bloque btn-grande" onclick="verificarAcceso()" style="margin-top:8px;">
@@ -58,14 +58,14 @@
       </button>
 
       <p style="margin-top:16px; font-size:0.75rem; color:#9ca3af;">
-        Contraseña por defecto: <code>aptimehs2024</code><br>
-        Puede cambiarla desde Configuración
+        Contrase�a por defecto: <code>aptimehs2024</code><br>
+        Puede cambiarla desde Configuraci�n
       </p>
     </div>
   </div>
 </div>
 
-<!-- ═══ PANTALLA DE HISTORIAL (oculta hasta login) ═══ -->
+<!-- --- PANTALLA DE HISTORIAL (oculta hasta login) --- -->
 <div id="pantalla-historial" class="oculto">
   <div class="contenedor-ancho">
 
@@ -76,26 +76,47 @@
         <p style="font-size:0.78rem; color:#6b7280;" id="total-charlas-texto"></p>
       </div>
       <div style="margin-left:auto; display:flex; gap:8px; flex-wrap:wrap;">
-        <button class="btn btn-gris btn-chico" onclick="mostrarCambioPass()"><svg width="16" height="16" viewBox="0 0 20 20" fill="currentColor" style="vertical-align:-3px;margin-right:4px;"><path fill-rule="evenodd" d="M18 8a6 6 0 01-7.743 5.743L10 14l-1 1-1 1H6v2H2v-4l4.257-4.257A6 6 0 1118 8zm-6-4a1 1 0 100 2 2 2 0 012 2 1 1 0 102 0 4 4 0 00-4-4z" clip-rule="evenodd"/></svg> Cambiar contraseña</button>
+        <button class="btn btn-gris btn-chico" onclick="mostrarCambioPass()"><svg width="16" height="16" viewBox="0 0 20 20" fill="currentColor" style="vertical-align:-3px;margin-right:4px;"><path fill-rule="evenodd" d="M18 8a6 6 0 01-7.743 5.743L10 14l-1 1-1 1H6v2H2v-4l4.257-4.257A6 6 0 1118 8zm-6-4a1 1 0 100 2 2 2 0 012 2 1 1 0 102 0 4 4 0 00-4-4z" clip-rule="evenodd"/></svg> Cambiar contrase�a</button>
         <button class="btn btn-gris btn-chico" onclick="cerrarSesionHSE()"><svg width="16" height="16" viewBox="0 0 20 20" fill="currentColor" style="vertical-align:-3px;margin-right:4px;"><path fill-rule="evenodd" d="M3 3a1 1 0 00-1 1v12a1 1 0 102 0V4a1 1 0 00-1-1zm10.293 9.293a1 1 0 001.414 1.414l3-3a1 1 0 000-1.414l-3-3a1 1 0 10-1.414 1.414L14.586 9H7a1 1 0 100 2h7.586l-1.293 1.293z" clip-rule="evenodd"/></svg> Salir</button>
       </div>
     </div>
 
-    <!-- Filtros -->
-    <div class="card" style="padding:14px 16px;">
-      <div class="historial-filtros">
-        <input type="text"   id="filtro-texto"  placeholder="Buscar por tema o capacitador..." oninput="aplicarFiltros()">
-        <input type="month"  id="filtro-mes"    oninput="aplicarFiltros()" title="Filtrar por mes">
-        <select id="filtro-estado" onchange="aplicarFiltros()">
-          <option value="">Todos los estados</option>
-          <option value="cerrada">Cerradas</option>
-          <option value="abierta">Abiertas</option>
-        </select>
-        <button class="btn btn-gris btn-chico" onclick="limpiarFiltros()"><svg width="14" height="14" viewBox="0 0 20 20" fill="currentColor" style="vertical-align:-2px;margin-right:3px;"><path fill-rule="evenodd" d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z" clip-rule="evenodd"/></svg> Limpiar</button>
+    <!-- Filtros (fila compacta) -->
+    <div class="card hist-filtros">
+      <div class="hist-filtros-fila">
+        <div class="hist-filtro">
+          <label for="filtro-texto">BUSCAR</label>
+          <input type="text" id="filtro-texto" placeholder="Tema, capacitador, sede..." oninput="aplicarFiltros()">
+        </div>
+        <div class="hist-filtro">
+          <label for="filtro-area">�REA</label>
+          <select id="filtro-area" onchange="aplicarFiltros()">
+            <option value="">Todas</option>
+          </select>
+        </div>
+        <div class="hist-filtro hist-filtro-fecha">
+          <label for="filtro-fecha-desde">DESDE</label>
+          <input type="date" id="filtro-fecha-desde" oninput="aplicarFiltros()">
+        </div>
+        <div class="hist-filtro hist-filtro-fecha">
+          <label for="filtro-fecha-hasta">HASTA</label>
+          <input type="date" id="filtro-fecha-hasta" oninput="aplicarFiltros()">
+        </div>
+        <div class="hist-filtro">
+          <label for="filtro-estado">ESTADO</label>
+          <select id="filtro-estado" onchange="aplicarFiltros()">
+            <option value="">Todos</option>
+            <option value="cerrada">Cerradas</option>
+            <option value="abierta">Abiertas</option>
+          </select>
+        </div>
+        <button class="btn btn-gris btn-chico hist-btn-limpiar" onclick="limpiarFiltros()">
+          <svg width="14" height="14" viewBox="0 0 20 20" fill="currentColor" style="vertical-align:-2px;margin-right:3px;"><path fill-rule="evenodd" d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z" clip-rule="evenodd"/></svg> Limpiar
+        </button>
       </div>
     </div>
 
-    <!-- Estadísticas resumen -->
+    <!-- Estad�sticas resumen -->
     <div class="stats-bar" id="stats-historial" style="margin-bottom:16px; display:none;">
       <div class="stat-item">
         <div class="stat-numero" id="stat-total-charlas">0</div>
@@ -111,10 +132,28 @@
       </div>
     </div>
 
-    <!-- Lista de charlas -->
-    <div id="lista-charlas"></div>
+    <!-- Tabla de charlas (estilo Excel) -->
+    <div class="hist-tabla-contenedor">
+      <table class="hist-tabla">
+        <thead class="hist-thead">
+          <tr>
+            <th class="hist-th hist-col-check"><input type="checkbox" id="hist-check-todos" onchange="seleccionarTodas(this.checked)" title="Seleccionar/deseleccionar todo"></th>
+            <th class="hist-th hist-col-num">#</th>
+            <th class="hist-th sortable" id="th-fecha" onclick="ordenarPor('fecha')">Fecha <span class="hist-flecha" id="flecha-fecha"></span></th>
+            <th class="hist-th">�rea</th>
+            <th class="hist-th">Tema</th>
+            <th class="hist-th">Capacitador</th>
+            <th class="hist-th sortable" id="th-asistentes" onclick="ordenarPor('asistentes')" style="text-align:center;">Asistentes <span class="hist-flecha" id="flecha-asistentes"></span></th>
+            <th class="hist-th">Tipo</th>
+            <th class="hist-th">Estado</th>
+            <th class="hist-th">Acciones</th>
+          </tr>
+        </thead>
+        <tbody id="hist-cuerpo"></tbody>
+      </table>
+    </div>
 
-    <!-- Estado vacío -->
+    <!-- Estado vac�o -->
     <div id="estado-vacio" class="vacio oculto">
       <div class="icono" style="color:#9ca3af;"><svg width="44" height="44" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M4 4a2 2 0 012-2h4.586A2 2 0 0112 2.586L15.414 6A2 2 0 0116 7.414V16a2 2 0 01-2 2H6a2 2 0 01-2-2V4zm2 6a1 1 0 011-1h6a1 1 0 110 2H7a1 1 0 01-1-1zm1 3a1 1 0 100 2h6a1 1 0 100-2H7z" clip-rule="evenodd"/></svg></div>
       <p>No se encontraron charlas con los filtros aplicados.</p>
@@ -123,7 +162,14 @@
   </div>
 </div>
 
-<!-- ═══ MODAL DETALLE DE CHARLA ═══ -->
+<!-- Barra de selecci�n m�ltiple -->
+<div class="hist-barra-seleccion oculto" id="hist-barra-seleccion">
+  <span id="hist-seleccion-texto" class="hist-seleccion-texto">0 charlas seleccionadas</span>
+  <button class="btn btn-verde btn-chico" id="hist-btn-descargar" onclick="descargarMultipleSeleccionadas()"><span id="hist-btn-descargar-texto">Descargar seleccionadas (0)</span></button>
+  <button class="btn hist-btn-secundario-barra" onclick="deseleccionarTodo()">Deseleccionar todo</button>
+</div>
+
+<!-- --- MODAL DETALLE DE CHARLA --- -->
 <div class="modal-fondo" id="modal-detalle">
   <div class="modal" style="max-width:600px; max-height:90vh; overflow-y:auto;">
     <div class="modal-titulo"><svg width="18" height="18" viewBox="0 0 20 20" fill="currentColor" style="vertical-align:-3px;margin-right:4px;"><path fill-rule="evenodd" d="M4 4a2 2 0 012-2h4.586A2 2 0 0112 2.586L15.414 6A2 2 0 0116 7.414V16a2 2 0 01-2 2H6a2 2 0 01-2-2V4zm4 9a1 1 0 100 2h4a1 1 0 100-2H8zm-1-3a1 1 0 011-1h2a1 1 0 110 2H8a1 1 0 01-1-1z" clip-rule="evenodd"/></svg> Detalle de la Charla</div>
@@ -137,17 +183,17 @@
   </div>
 </div>
 
-<!-- ═══ MODAL ELIMINAR CHARLA ═══ -->
+<!-- --- MODAL ELIMINAR CHARLA --- -->
 <div class="modal-fondo" id="modal-eliminar-charla">
   <div class="modal">
     <div class="modal-titulo"><svg width="18" height="18" viewBox="0 0 20 20" fill="currentColor" style="vertical-align:-3px;margin-right:4px;"><path fill-rule="evenodd" d="M9 2a1 1 0 00-.894.553L7.382 4H4a1 1 0 000 2v10a2 2 0 002 2h8a2 2 0 002-2V6a1 1 0 100-2h-3.382l-.724-1.447A1 1 0 0011 2H9zM7 8a1 1 0 012 0v6a1 1 0 11-2 0V8zm5-1a1 1 0 00-1 1v6a1 1 0 102 0V8a1 1 0 00-1-1z" clip-rule="evenodd"/></svg> Eliminar Charla</div>
     <p style="font-size:0.9rem;color:#374151;margin-bottom:8px;">
-      ¿Confirma eliminar este registro?
+      �Confirma eliminar este registro?
     </p>
     <div id="eliminar-charla-info"
          style="background:#fef2f2;border-radius:8px;padding:12px;font-weight:700;color:#dc2626;margin-bottom:8px;font-size:0.88rem;"></div>
     <p style="font-size:0.82rem;color:#6b7280;">
-      <svg width="14" height="14" viewBox="0 0 20 20" fill="currentColor" style="vertical-align:-2px;margin-right:3px;"><path fill-rule="evenodd" d="M8.257 3.099c.765-1.36 2.722-1.36 3.486 0l5.58 9.92c.75 1.334-.213 2.98-1.742 2.98H4.42c-1.53 0-2.493-1.646-1.743-2.98l5.58-9.92zM11 13a1 1 0 11-2 0 1 1 0 012 0zm-1-8a1 1 0 00-1 1v3a1 1 0 002 0V6a1 1 0 00-1-1z" clip-rule="evenodd"/></svg> Esta acción eliminará la charla y todos sus registros de asistencia permanentemente.
+      <svg width="14" height="14" viewBox="0 0 20 20" fill="currentColor" style="vertical-align:-2px;margin-right:3px;"><path fill-rule="evenodd" d="M8.257 3.099c.765-1.36 2.722-1.36 3.486 0l5.58 9.92c.75 1.334-.213 2.98-1.742 2.98H4.42c-1.53 0-2.493-1.646-1.743-2.98l5.58-9.92zM11 13a1 1 0 11-2 0 1 1 0 012 0zm-1-8a1 1 0 00-1 1v3a1 1 0 002 0V6a1 1 0 00-1-1z" clip-rule="evenodd"/></svg> Esta acci�n eliminar� la charla y todos sus registros de asistencia permanentemente.
     </p>
     <div class="modal-botones">
       <button class="btn btn-gris" onclick="cerrarEliminarCharla()">Cancelar</button>
@@ -156,21 +202,21 @@
   </div>
 </div>
 
-<!-- ═══ MODAL CAMBIO DE CONTRASEÑA ═══ -->
+<!-- --- MODAL CAMBIO DE CONTRASE�A --- -->
 <div class="modal-fondo" id="modal-cambio-pass">
   <div class="modal">
-    <div class="modal-titulo"><svg width="18" height="18" viewBox="0 0 20 20" fill="currentColor" style="vertical-align:-3px;margin-right:4px;"><path fill-rule="evenodd" d="M18 8a6 6 0 01-7.743 5.743L10 14l-1 1-1 1H6v2H2v-4l4.257-4.257A6 6 0 1118 8zm-6-4a1 1 0 100 2 2 2 0 012 2 1 1 0 102 0 4 4 0 00-4-4z" clip-rule="evenodd"/></svg> Cambiar Contraseña HSE</div>
+    <div class="modal-titulo"><svg width="18" height="18" viewBox="0 0 20 20" fill="currentColor" style="vertical-align:-3px;margin-right:4px;"><path fill-rule="evenodd" d="M18 8a6 6 0 01-7.743 5.743L10 14l-1 1-1 1H6v2H2v-4l4.257-4.257A6 6 0 1118 8zm-6-4a1 1 0 100 2 2 2 0 012 2 1 1 0 102 0 4 4 0 00-4-4z" clip-rule="evenodd"/></svg> Cambiar Contrase�a HSE</div>
     <div class="form-grupo">
-      <label>Contraseña actual</label>
-      <input type="password" id="pass-actual" placeholder="Contraseña actual">
+      <label>Contrase�a actual</label>
+      <input type="password" id="pass-actual" placeholder="Contrase�a actual">
     </div>
     <div class="form-grupo">
-      <label>Nueva contraseña</label>
-      <input type="password" id="pass-nueva" placeholder="Nueva contraseña (mín. 6 caracteres)">
+      <label>Nueva contrase�a</label>
+      <input type="password" id="pass-nueva" placeholder="Nueva contrase�a (m�n. 6 caracteres)">
     </div>
     <div class="form-grupo">
-      <label>Confirmar nueva contraseña</label>
-      <input type="password" id="pass-confirmar" placeholder="Repetir nueva contraseña">
+      <label>Confirmar nueva contrase�a</label>
+      <input type="password" id="pass-confirmar" placeholder="Repetir nueva contrase�a">
     </div>
     <div class="error-msg" id="pass-cambio-error" style="display:block; visibility:hidden;">Error</div>
     <div class="modal-botones">
@@ -180,7 +226,7 @@
   </div>
 </div>
 
-<!-- ═══ OVERLAY CARGA ═══ -->
+<!-- --- OVERLAY CARGA --- -->
 <div class="modal-fondo" id="overlay-hist" style="background:rgba(0,0,0,0.65); display:none;">
   <div style="text-align:center; color:#fff;">
     <div class="spinner" style="margin:0 auto 14px; width:44px; height:44px; border-width:5px;"></div>
@@ -188,36 +234,39 @@
   </div>
 </div>
 
-<!-- ═══ TOAST ═══ -->
+<!-- --- TOAST --- -->
 <div class="toast-container" id="toast-container"></div>
 
-<!-- ═══ SCRIPTS ═══ -->
+<!-- --- SCRIPTS --- -->
 <script src="js/firestore.js"></script>
 <script src="js/app.js"></script>
 <script src="js/pdf.js"></script>
 
 <script>
-// ══════════════════════════════════════════════
+// ----------------------------------------------
 //  Estado
-// ══════════════════════════════════════════════
+// ----------------------------------------------
 let todasLasCharlas = [];
 let charlaDetalleActiva = null;
 let sesionHSEActiva = false;
+let charlasFiltradas = [];
+const idsSeleccionados = new Set();
+let orden = { campo: null, dir: 1 }; // dir: 1 ASC, -1 DESC
 
-// ══════════════════════════════════════════════
-//  INICIALIZACIÓN
-// ══════════════════════════════════════════════
+// ----------------------------------------------
+//  INICIALIZACI�N
+// ----------------------------------------------
 document.addEventListener('DOMContentLoaded', async () => {
   await DB.inicializar();
-  // Si ya hay sesión en esta pestaña, ir directo al historial
+  // Si ya hay sesi�n en esta pesta�a, ir directo al historial
   if (sessionStorage.getItem('ehs_sesion') === '1') {
     mostrarHistorial();
   }
 });
 
-// ══════════════════════════════════════════════
+// ----------------------------------------------
 //  LOGIN HSE
-// ══════════════════════════════════════════════
+// ----------------------------------------------
 async function verificarAcceso() {
   const pass = document.getElementById('input-pass').value;
   const ok = await DB.ehs.verificar(pass);
@@ -239,14 +288,28 @@ function cerrarSesionHSE() {
   document.getElementById('input-pass').value = '';
 }
 
-// ══════════════════════════════════════════════
+// ----------------------------------------------
 //  CARGAR HISTORIAL
-// ══════════════════════════════════════════════
+// ----------------------------------------------
 async function mostrarHistorial() {
   document.getElementById('pantalla-login').style.display = 'none';
   document.getElementById('pantalla-historial').classList.remove('oculto');
   sesionHSEActiva = true;
+  await cargarAreas();
   await cargarCharlas();
+}
+
+async function cargarAreas() {
+  try {
+    const areas = await DB.areas.todas();
+    const sel = document.getElementById('filtro-area');
+    areas.forEach(a => {
+      const opt = document.createElement('option');
+      opt.value = a.codigo;
+      opt.textContent = a.codigo + ' � ' + a.nombre;
+      sel.appendChild(opt);
+    });
+  } catch(e) { /* sin �reas, no pasa nada */ }
 }
 
 async function cargarCharlas() {
@@ -274,96 +337,260 @@ function calcularEstadisticas() {
     `${todasLasCharlas.length} charla(s) registrada(s)`;
 }
 
-// ══════════════════════════════════════════════
+// ----------------------------------------------
 //  FILTROS
-// ══════════════════════════════════════════════
+// ----------------------------------------------
 function aplicarFiltros() {
   const texto  = document.getElementById('filtro-texto').value.toLowerCase().trim();
-  const mes    = document.getElementById('filtro-mes').value;
+  const area   = document.getElementById('filtro-area').value;
+  const desde  = document.getElementById('filtro-fecha-desde').value;
+  const hasta  = document.getElementById('filtro-fecha-hasta').value;
   const estado = document.getElementById('filtro-estado').value;
 
-  let filtradas = todasLasCharlas.filter(c => {
+  charlasFiltradas = todasLasCharlas.filter(c => {
     const matchTexto  = !texto  || (c.tema||'').toLowerCase().includes(texto) || (c.capacitador||'').toLowerCase().includes(texto) || (c.sede||'').toLowerCase().includes(texto);
-    const matchMes    = !mes    || (c.fecha||'').startsWith(mes);
+    const matchArea   = !area   || (c.area||'') === area;
+    const matchDesde  = !desde  || (c.fecha||'') >= desde;
+    const matchHasta  = !hasta  || (c.fecha||'') <= hasta;
     const matchEstado = !estado || c.estado === estado;
-    return matchTexto && matchMes && matchEstado;
+    return matchTexto && matchArea && matchDesde && matchHasta && matchEstado;
   });
 
-  renderizarLista(filtradas);
+  aplicarOrden();
+  renderizarTabla();
 }
 
 function limpiarFiltros() {
-  document.getElementById('filtro-texto').value  = '';
-  document.getElementById('filtro-mes').value    = '';
-  document.getElementById('filtro-estado').value = '';
+  document.getElementById('filtro-texto').value       = '';
+  document.getElementById('filtro-area').value        = '';
+  document.getElementById('filtro-fecha-desde').value = '';
+  document.getElementById('filtro-fecha-hasta').value = '';
+  document.getElementById('filtro-estado').value      = '';
+  orden = { campo: null, dir: 1 };
+  actualizarFlechas();
   aplicarFiltros();
 }
 
-// ══════════════════════════════════════════════
-//  RENDERIZAR LISTA
-// ══════════════════════════════════════════════
-function renderizarLista(lista) {
-  const contenedor = document.getElementById('lista-charlas');
-  const vacio      = document.getElementById('estado-vacio');
+// ----------------------------------------------
+//  ORDENAMIENTO
+// ----------------------------------------------
+function ordenarPor(campo) {
+  if (orden.campo === campo) { orden.dir = orden.dir * -1; }
+  else { orden.campo = campo; orden.dir = 1; }
+  aplicarOrden();
+  actualizarFlechas();
+  renderizarTabla();
+}
 
-  if (!lista.length) {
-    contenedor.innerHTML = '';
+function aplicarOrden() {
+  if (!orden.campo) return;
+  charlasFiltradas.sort((a, b) => {
+    let va, vb;
+    if (orden.campo === 'fecha') { va = a.fecha || ''; vb = b.fecha || ''; }
+    else { va = a.totalAsistentes || 0; vb = b.totalAsistentes || 0; }
+    if (va < vb) return -1 * orden.dir;
+    if (va > vb) return 1 * orden.dir;
+    return 0;
+  });
+}
+
+function actualizarFlechas() {
+  const f = document.getElementById('flecha-fecha');
+  const a = document.getElementById('flecha-asistentes');
+  f.textContent = orden.campo === 'fecha' ? (orden.dir === 1 ? '?' : '?') : '';
+  a.textContent = orden.campo === 'asistentes' ? (orden.dir === 1 ? '?' : '?') : '';
+}
+
+// ----------------------------------------------
+//  RENDERIZAR TABLA (estilo Excel)
+// ----------------------------------------------
+function renderizarTabla() {
+  const cuerpo = document.getElementById('hist-cuerpo');
+  const vacio  = document.getElementById('estado-vacio');
+  const tabla  = document.querySelector('.hist-tabla');
+
+  // Quitar ids seleccionados que ya no son visibles
+  const idsVisibles = new Set(charlasFiltradas.map(c => c.id));
+  [...idsSeleccionados].forEach(id => { if (!idsVisibles.has(id)) idsSeleccionados.delete(id); });
+  actualizarBarraSeleccion();
+
+  if (!charlasFiltradas.length) {
+    cuerpo.innerHTML = '';
+    tabla.style.display = 'none';
     vacio.classList.remove('oculto');
     return;
   }
   vacio.classList.add('oculto');
+  tabla.style.display = 'table';
 
-  contenedor.innerHTML = lista.map(c => {
-    const f = formatearFechaCorta(c.fecha);
+  cuerpo.innerHTML = charlasFiltradas.map((c, idx) => {
+    const num      = idx + 1;
+    const fecha    = formatearFecha(c.fecha) || '�';
+    const par      = num % 2 === 0 ? ' par' : '';
+    const abierta  = c.estado === 'abierta' ? ' abierta' : '';
+    const sel      = idsSeleccionados.has(c.id) ? ' checked' : '';
+    const area     = c.area
+      ? `<span class="hist-badge-area">${escaparHtml(c.area)}</span>`
+      : '�';
+    const tipos    = (c.tiposActividad || []).join(', ') || '�';
     const badgeEstado = c.estado === 'cerrada'
-      ? '<span style="background:#dcfce7;color:#15803d;border-radius:4px;padding:2px 8px;font-size:0.72rem;font-weight:600;display:inline-flex;align-items:center;gap:4px;">' + iconoSvg('check', 12) + ' Cerrada</span>'
-      : '<span style="background:#fef9c3;color:#92400e;border-radius:4px;padding:2px 8px;font-size:0.72rem;font-weight:600;display:inline-flex;align-items:center;gap:4px;">' + iconoSvg('clock', 12) + ' Abierta</span>';
-
-    const tipos = (c.tiposActividad||[]).join(', ') || '—';
+      ? '<span class="hist-badge-estado cerrada">' + iconoSvg('check', 11) + ' Cerrada</span>'
+      : '<span class="hist-badge-estado abierta">' + iconoSvg('clock', 11) + ' Abierta</span>';
+    const btnCompletar = c.estado === 'abierta'
+      ? `<button class="hist-btn-accion hist-btn-completar" onclick="event.stopPropagation(); completarCharla('${c.id}')" title="Completar charla">${iconoSvg('edit', 13)} Completar</button>`
+      : '';
+    const temaEsc  = escaparHtml(c.tema || '�');
 
     return `
-      <div class="historial-item" onclick="verDetalle('${c.id}')">
-        <div class="historial-fecha">
-          <div class="dia">${f.dia}</div>
-          <div class="mes">${f.mes}</div>
-        </div>
-        <div class="historial-info">
-          <h4>${c.tema || 'Sin tema'}</h4>
-          <p>${iconoSvg('pin', 12)} ${c.sede||'—'} · ${iconoSvg('user', 12)} ${c.capacitador||'—'} · ${iconoSvg('personal', 12)} ${c.totalAsistentes||0} asistentes · ${tipos}</p>
-        </div>
-        <div style="display:flex; flex-direction:column; align-items:flex-end; gap:6px; flex-shrink:0;">
-          ${badgeEstado}
-          <div style="display:flex; gap:6px;">
-            <button class="btn btn-gris btn-chico" onclick="event.stopPropagation(); descargarDirecto('${c.id}')" title="Descargar PDF">${iconoSvg('pdf', 14)}</button>
-            ${c.estado === 'abierta' ? `<button class="btn btn-naranja btn-chico" onclick="event.stopPropagation(); completarCharla('${c.id}')" title="Completar charla">${iconoSvg('edit', 14)} Completar</button>` : ''}
-            <button class="btn btn-rojo btn-chico" onclick="event.stopPropagation(); confirmarEliminarCharla('${c.id}', '${(c.tema||'').replace(/'/g,"\\'")}', '${c.fecha||''}')" title="Eliminar">${iconoSvg('trash', 14)}</button>
-          </div>
-        </div>
-      </div>`;
+      <tr class="hist-tr${par}${abierta}" onclick="verDetalle('${c.id}')">
+        <td class="hist-td hist-col-check"><input type="checkbox" class="hist-check-fila" data-id="${c.id}"${sel} onclick="event.stopPropagation();" onchange="toggleSeleccion('${c.id}', this.checked)"></td>
+        <td class="hist-td hist-col-num">${num}</td>
+        <td class="hist-td hist-nowrap">${fecha}</td>
+        <td class="hist-td">${area}</td>
+        <td class="hist-td hist-celda-tema" title="${temaEsc}">${temaEsc}</td>
+        <td class="hist-td hist-celda-capacitador" title="${escaparHtml(c.capacitador || '�')}">${escaparHtml(c.capacitador || '�')}</td>
+        <td class="hist-td" style="text-align:center; font-weight:700;">${c.totalAsistentes || 0}</td>
+        <td class="hist-td hist-celda-tipo" title="${escaparHtml(tipos)}">${escaparHtml(tipos)}</td>
+        <td class="hist-td">${badgeEstado}</td>
+        <td class="hist-td hist-col-acciones">
+          <button class="hist-btn-accion hist-btn-pdf" onclick="event.stopPropagation(); descargarDirecto('${c.id}')" title="Descargar PDF">[PDF]</button>
+          ${btnCompletar}
+          <button class="hist-btn-accion hist-btn-eliminar" onclick="event.stopPropagation(); confirmarEliminarCharla('${c.id}', '${(c.tema||'').replace(/'/g,"\\'")}', '${c.fecha||''}')" title="Eliminar">${iconoSvg('trash', 13)}</button>
+        </td>
+      </tr>`;
   }).join('');
+
+  actualizarCheckTodos();
 }
 
-// ══════════════════════════════════════════════
+function escaparHtml(txt) {
+  return String(txt)
+    .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+}
+
+// ----------------------------------------------
+//  SELECCI�N M�LTIPLE
+// ----------------------------------------------
+function toggleSeleccion(id, marcado) {
+  if (marcado) idsSeleccionados.add(id);
+  else idsSeleccionados.delete(id);
+  actualizarCheckTodos();
+  actualizarBarraSeleccion();
+}
+
+function seleccionarTodas(marcado) {
+  document.querySelectorAll('.hist-check-fila').forEach(chk => {
+    chk.checked = marcado;
+    const id = chk.dataset.id;
+    if (marcado) idsSeleccionados.add(id); else idsSeleccionados.delete(id);
+  });
+  actualizarBarraSeleccion();
+}
+
+function actualizarCheckTodos() {
+  const filas = document.querySelectorAll('.hist-check-fila');
+  const checkTodos = document.getElementById('hist-check-todos');
+  if (!checkTodos) return;
+  const marcadas = [...filas].filter(c => c.checked).length;
+  checkTodos.checked = filas.length > 0 && marcadas === filas.length;
+  checkTodos.indeterminate = marcadas > 0 && marcadas < filas.length;
+}
+
+function deseleccionarTodo() {
+  idsSeleccionados.clear();
+  document.querySelectorAll('.hist-check-fila').forEach(c => c.checked = false);
+  const checkTodos = document.getElementById('hist-check-todos');
+  if (checkTodos) { checkTodos.checked = false; checkTodos.indeterminate = false; }
+  actualizarBarraSeleccion();
+}
+
+function actualizarBarraSeleccion() {
+  const barra  = document.getElementById('hist-barra-seleccion');
+  const n      = idsSeleccionados.size;
+  if (n > 0) {
+    barra.classList.remove('oculto');
+    document.getElementById('hist-seleccion-texto').textContent = `${n} charla${n > 1 ? 's' : ''} seleccionada${n > 1 ? 's' : ''}`;
+    document.getElementById('hist-btn-descargar-texto').textContent = `Descargar seleccionadas (${n})`;
+    document.body.style.paddingBottom = '70px';
+  } else {
+    barra.classList.add('oculto');
+    document.body.style.paddingBottom = '';
+  }
+}
+
+// ----------------------------------------------
+//  NOMBRE DE PDF DEL HISTORIAL
+//  AREA_YYYYMMDD_TEMA.pdf
+// ----------------------------------------------
+function nombreArchivoPDFHistorial(charla) {
+  const fecha = (charla.fecha || fechaHoy()).replace(/-/g, '');
+  const area  = (charla.area || 'SIN-AREA').replace(/[^a-zA-Z0-9]/g, '_');
+  const tema  = (charla.tema || 'charla')
+    .normalize('NFD').replace(/[\u0300-\u036f]/g, '')   // sin acentos
+    .replace(/[^a-zA-Z0-9]+/g, '_')                      // sin caracteres especiales
+    .replace(/^_+|_+$/g, '')
+    .substring(0, 60);
+  return `${area}_${fecha}_${tema}.pdf`;
+}
+
+// ----------------------------------------------
+//  DESCARGA M�LTIPLE
+// ----------------------------------------------
+async function descargarMultiple(ids) {
+  const lista = [...ids];
+  if (!lista.length) return;
+  const btn = document.getElementById('hist-btn-descargar');
+  btn.disabled = true;
+  try {
+    for (let i = 0; i < lista.length; i++) {
+      mostrarToast(`Descargando ${i + 1} de ${lista.length}...`, 'info', 2000);
+      try {
+        const charla     = await DB.charlas.obtener(String(lista[i]));
+        const asistentes = await DB.asistencias.porCharla(String(lista[i]));
+        const blob       = await GenerarPDF.crear(charla, asistentes);
+        GenerarPDF.descargar(blob, nombreArchivoPDFHistorial(charla));
+      } catch(e) {
+        mostrarToast('Error en PDF de "' + temaDeCharla(lista[i]) + '": ' + e.message, 'error');
+      }
+      if (i < lista.length - 1) await new Promise(r => setTimeout(r, 800));
+    }
+    mostrarToast(`${lista.length} PDF descargado${lista.length > 1 ? 's' : ''}`, 'exito');
+  } finally {
+    btn.disabled = false;
+  }
+}
+
+function descargarMultipleSeleccionadas() {
+  descargarMultiple(idsSeleccionados);
+}
+
+function temaDeCharla(id) {
+  const c = todasLasCharlas.find(x => x.id === id);
+  return c ? (c.tema || id) : id;
+}
+
+// ----------------------------------------------
 //  VER DETALLE
-// ══════════════════════════════════════════════
+// ----------------------------------------------
 async function verDetalle(charlaId) {
   const charla      = await DB.charlas.obtener(charlaId);
   const asistentes  = await DB.asistencias.porCharla(charlaId);
   charlaDetalleActiva = { charla, asistentes };
 
-  const tipos = (charla.tiposActividad||[]).join(', ') || '—';
+  const tipos = (charla.tiposActividad||[]).join(', ') || '�';
 
   document.getElementById('detalle-contenido').innerHTML = `
     <div style="background:#f8fafc; border-radius:8px; padding:14px; margin-bottom:14px; font-size:0.88rem; line-height:2;">
-      <b>Tema:</b> ${charla.tema||'—'}<br>
+      <b>Tema:</b> ${charla.tema||'�'}<br>
       <b>Fecha:</b> ${formatearFecha(charla.fecha)}<br>
-      <b>Sede:</b> ${charla.sede||'—'}<br>
-      <b>Capacitador:</b> ${charla.capacitador||'—'}<br>
+      <b>Sede:</b> ${charla.sede||'�'}<br>
+      <b>Capacitador:</b> ${charla.capacitador||'�'}<br>
       <b>Tipo de actividad:</b> ${tipos}<br>
-      <b>Horas:</b> ${charla.horas||'—'}<br>
+      <b>Horas:</b> ${charla.horas||'�'}<br>
       <b>Total asistentes:</b> ${asistentes.length}<br>
-      <b>Estado:</b> ${charla.estado||'—'}<br>
-      <b>Correos:</b> ${(charla.correos||[]).join(', ')||'—'}<br>
+      <b>Estado:</b> ${charla.estado||'�'}<br>
+      <b>Correos:</b> ${(charla.correos||[]).join(', ')||'�'}<br>
     </div>
     <div style="overflow-x:auto; max-height:300px; overflow-y:auto;">
       <table class="tabla-registro">
@@ -380,7 +607,7 @@ async function verDetalle(charlaId) {
               <td style="text-align:center;">${
                 a.firma === '__timestamp__' ? iconoSvg('clock', 12) :
                 a.firma === '__huella__'    ? iconoSvg('fingerprint', 12) :
-                a.firma                    ? iconoSvg('firma', 12) : '—'
+                a.firma                    ? iconoSvg('firma', 12) : '�'
               }</td>
             </tr>`).join('')}
         </tbody>
@@ -395,9 +622,9 @@ function cerrarModalDetalle() {
   charlaDetalleActiva = null;
 }
 
-// ══════════════════════════════════════════════
+// ----------------------------------------------
 //  ELIMINAR CHARLA
-// ══════════════════════════════════════════════
+// ----------------------------------------------
 let charlaEliminarId = null;
 
 function confirmarEliminarCharla(id, tema, fecha) {
@@ -427,25 +654,25 @@ async function ejecutarEliminarCharla() {
   }
 }
 
-// ══════════════════════════════════════════════
+// ----------------------------------------------
 //  COMPLETAR CHARLA ABIERTA
-// ══════════════════════════════════════════════
+// ----------------------------------------------
 function completarCharla(charlaId) {
   // Guardar el ID en sessionStorage y redirigir a cierre.html
   sessionStorage.setItem('charla_id_activa', String(charlaId));
   window.location.href = 'cierre.html';
 }
 
-// ══════════════════════════════════════════════
+// ----------------------------------------------
 //  DESCARGAR PDF
-// ══════════════════════════════════════════════
+// ----------------------------------------------
 async function descargarDirecto(charlaId) {
   mostrarOverlay('Generando PDF...');
   try {
     const charla     = await DB.charlas.obtener(String(charlaId));
     const asistentes = await DB.asistencias.porCharla(String(charlaId));
     const blob       = await GenerarPDF.crear(charla, asistentes);
-    GenerarPDF.descargar(blob, nombreArchivoPDF(charla));
+    GenerarPDF.descargar(blob, nombreArchivoPDFHistorial(charla));
     mostrarToast('PDF descargado', 'exito');
   } catch(e) {
     mostrarToast('Error al generar PDF: ' + e.message, 'error');
@@ -460,9 +687,9 @@ async function regenerarPDF() {
   await descargarDirecto(charlaDetalleActiva.charla.id);
 }
 
-// ══════════════════════════════════════════════
-//  CAMBIO DE CONTRASEÑA
-// ══════════════════════════════════════════════
+// ----------------------------------------------
+//  CAMBIO DE CONTRASE�A
+// ----------------------------------------------
 function mostrarCambioPass() {
   document.getElementById('pass-actual').value    = '';
   document.getElementById('pass-nueva').value     = '';
@@ -486,23 +713,23 @@ function guardarNuevaPass() {
     err.textContent = 'Complete todos los campos.'; err.style.visibility = 'visible'; return;
   }
   if (nueva.length < 6) {
-    err.textContent = 'La nueva contraseña debe tener al menos 6 caracteres.'; err.style.visibility = 'visible'; return;
+    err.textContent = 'La nueva contrase�a debe tener al menos 6 caracteres.'; err.style.visibility = 'visible'; return;
   }
   if (nueva !== confirmar) {
-    err.textContent = 'Las contraseñas nuevas no coinciden.'; err.style.visibility = 'visible'; return;
+    err.textContent = 'Las contrase�as nuevas no coinciden.'; err.style.visibility = 'visible'; return;
   }
   DB.ehs.cambiarPass(actual, nueva).then(ok => {
     if (!ok) {
-      err.textContent = 'La contraseña actual es incorrecta.'; err.style.visibility = 'visible'; return;
+      err.textContent = 'La contrase�a actual es incorrecta.'; err.style.visibility = 'visible'; return;
     }
     cerrarCambioPass();
-    mostrarToast('Contraseña actualizada correctamente', 'exito');
+    mostrarToast('Contrase�a actualizada correctamente', 'exito');
   });
 }
 
-// ══════════════════════════════════════════════
+// ----------------------------------------------
 //  OVERLAY
-// ══════════════════════════════════════════════
+// ----------------------------------------------
 function mostrarOverlay(texto) {
   document.getElementById('texto-carga-hist').textContent = texto;
   document.getElementById('overlay-hist').style.display = 'flex';
@@ -523,7 +750,7 @@ if ('serviceWorker' in navigator) {
 </script>
 
 <footer class="app-footer">
-  Creado por <strong>AR Tecnology</strong> · Industrial engineering software
+  Creado por <strong>AR Tecnology</strong> � Industrial engineering software
 </footer>
 
 </body>

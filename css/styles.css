@@ -837,25 +837,9 @@ input:focus, select:focus, textarea:focus,
 }
 
 /* ── Historial ── */
-.historial-filtros {
-  display: flex;
-  gap: 10px;
-  flex-wrap: wrap;
-  margin-bottom: 16px;
-}
-.historial-filtros input,
-.historial-filtros select {
-  padding: 9px 13px;
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-input);
-  font-size: 0.88rem;
-  font-family: inherit;
-  flex: 1;
-  min-width: 140px;
-}
 .historial-item {
   background: white;
-  border-radius: var(--radius-input);
+  border-radius: 10px;
   border: 1px solid var(--color-border-light);
   padding: 14px 16px;
   display: flex;
@@ -863,27 +847,35 @@ input:focus, select:focus, textarea:focus,
   gap: 14px;
   cursor: pointer;
   transition: all var(--transition);
-  margin-bottom: 8px;
+  margin-bottom: 10px;
+  box-shadow: 0 1px 4px rgba(0,0,0,0.06);
 }
 .historial-item:hover {
   border-color: var(--color-secondary);
-  box-shadow: 0 2px 8px rgba(37,99,168,0.12);
+  box-shadow: 0 4px 16px rgba(37,99,168,0.14);
+  transform: translateY(-1px);
 }
 .historial-fecha {
-  background: var(--color-primary);
+  background: linear-gradient(135deg, var(--color-primary), var(--color-secondary));
   color: white;
-  border-radius: 8px;
-  padding: 8px 10px;
+  border-radius: 10px;
+  padding: 10px 12px;
   text-align: center;
-  min-width: 52px;
+  min-width: 56px;
   flex-shrink: 0;
 }
-.historial-fecha .dia  { font-size: 1.3rem; font-weight: 800; line-height: 1; }
-.historial-fecha .mes  { font-size: 0.68rem; text-transform: uppercase; letter-spacing: 0.5px; }
-.historial-info        { flex: 1; }
-.historial-info h4     { font-size: 0.9rem; font-weight: 700; color: var(--color-text); }
-.historial-info p      { font-size: 0.78rem; color: var(--color-muted); margin-top: 3px; }
+.historial-fecha .dia  { font-size: 1.5rem; font-weight: 800; line-height: 1; }
+.historial-fecha .mes  { font-size: 0.65rem; text-transform: uppercase; letter-spacing: 0.8px; opacity: 0.9; }
+.historial-fecha .anio { font-size: 0.6rem; opacity: 0.75; margin-top: 2px; }
+.historial-info        { flex: 1; min-width: 0; }
+.historial-info h4     { font-size: 0.92rem; font-weight: 700; color: var(--color-text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.historial-info p      { font-size: 0.76rem; color: var(--color-muted); margin-top: 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .historial-acciones    { display: flex; gap: 6px; flex-shrink: 0; }
+@media (max-width: 600px) {
+  .historial-item { flex-wrap: wrap; gap: 10px; }
+  .historial-info h4 { white-space: normal; }
+  .historial-info p  { white-space: normal; }
+}
 
 /* ── Pantalla de acceso HSE ── */
 .login-ehs {
@@ -1037,4 +1029,225 @@ input:focus, select:focus, textarea:focus,
 .badge-azul { background:#dbeafe; color:#1e40af; }
 .badge-verde { background:#dcfce7; color:#15803d; }
 .badge-gris { background:#f3f4f6; color:#374151; }
+
+/* ══════════════════════════════════════════════
+   HISTORIAL — TABLA ESTILO EXCEL (v75)
+   ══════════════════════════════════════════════ */
+
+/* Contenedor con scroll horizontal */
+.hist-tabla-contenedor {
+  background: white;
+  border: 1px solid var(--color-border-light);
+  border-radius: 10px;
+  overflow-x: auto;
+  overflow-y: auto;
+  max-height: 72vh;
+  box-shadow: 0 1px 4px rgba(0,0,0,0.06);
+}
+
+/* Tabla */
+.hist-tabla {
+  width: 100%;
+  min-width: 980px;
+  border-collapse: collapse;
+  font-family: inherit;
+}
+
+/* Encabezado sticky */
+.hist-thead th {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+}
+
+.hist-th {
+  background: #1B3A6B;
+  color: white;
+  padding: 10px 12px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+  text-align: left;
+  white-space: nowrap;
+  box-shadow: inset 0 -1px 0 rgba(255,255,255,0.15);
+}
+.hist-th.sortable {
+  cursor: pointer;
+  user-select: none;
+}
+.hist-th.sortable:hover {
+  background: #27508f;
+}
+.hist-th .hist-flecha {
+  font-size: 0.68rem;
+  margin-left: 2px;
+}
+#hist-check-todos {
+  width: 15px;
+  height: 15px;
+  cursor: pointer;
+  accent-color: #1B3A6B;
+}
+
+/* Celdas */
+.hist-td {
+  padding: 8px 12px;
+  font-size: 0.82rem;
+  border-bottom: 1px solid #f1f5f9;
+  color: var(--color-text);
+  vertical-align: middle;
+  white-space: nowrap;
+}
+
+/* Filas */
+.hist-tr { cursor: pointer; height: 38px; }
+.hist-tr:hover { background: #f0f7ff; }
+.hist-tr.par { background: #fafbfc; }
+.hist-tr.par:hover { background: #f0f7ff; }
+.hist-tr.abierta { border-left: 3px solid #f59e0b; }
+.hist-tr.abierta td:first-child { padding-left: 9px; }
+.hist-check-fila {
+  width: 15px;
+  height: 15px;
+  cursor: pointer;
+  accent-color: #1B3A6B;
+}
+
+/* Columnas */
+.hist-col-check  { width: 36px; text-align: center; }
+.hist-col-num    { width: 42px; text-align: center; color: var(--color-muted); font-weight: 600; }
+.hist-nowrap     { white-space: nowrap; }
+.hist-celda-tema,
+.hist-celda-capacitador,
+.hist-celda-tipo {
+  max-width: 200px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.hist-celda-capacitador { max-width: 160px; }
+.hist-celda-tipo       { max-width: 140px; color: var(--color-muted); }
+
+/* Badges */
+.hist-badge-area {
+  background: #dbeafe;
+  color: #1e40af;
+  border-radius: 4px;
+  padding: 1px 7px;
+  font-size: 0.7rem;
+  font-weight: 700;
+  display: inline-block;
+}
+.hist-badge-estado {
+  border-radius: 4px;
+  padding: 2px 8px;
+  font-size: 0.7rem;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  white-space: nowrap;
+}
+.hist-badge-estado.cerrada { background: #dcfce7; color: #15803d; }
+.hist-badge-estado.abierta { background: #fef3c7; color: #92400e; }
+
+/* Botones de acción de la tabla */
+.hist-col-acciones { white-space: nowrap; text-align: right; }
+.hist-btn-accion {
+  background: white;
+  border: 1px solid #d1d5db;
+  border-radius: 5px;
+  padding: 3px 7px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  font-family: inherit;
+  color: #374151;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  vertical-align: middle;
+  transition: all 0.15s;
+}
+.hist-btn-accion:hover { transform: translateY(-1px); box-shadow: 0 1px 3px rgba(0,0,0,0.12); }
+.hist-btn-pdf       { color: #b91c1c; border-color: #fca5a5; background: #fef2f2; }
+.hist-btn-pdf:hover { background: #fee2e2; }
+.hist-btn-eliminar       { color: #b91c1c; border-color: #fca5a5; background: #fef2f2; }
+.hist-btn-eliminar:hover { background: #fee2e2; }
+.hist-btn-completar       { color: #92400e; border-color: #fcd34d; background: #fffbeb; }
+.hist-btn-completar:hover { background: #fef3c7; }
+
+/* Barra de selección múltiple (fija abajo) */
+.hist-barra-seleccion {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  background: #1B3A6B;
+  color: white;
+  padding: 12px 20px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  z-index: 100;
+  box-shadow: 0 -4px 16px rgba(0,0,0,0.25);
+  flex-wrap: wrap;
+}
+.hist-seleccion-texto {
+  font-size: 0.85rem;
+  font-weight: 700;
+  flex: 1;
+  min-width: 140px;
+}
+.hist-btn-secundario-barra {
+  background: rgba(255,255,255,0.15);
+  color: white;
+  border: 1px solid rgba(255,255,255,0.35);
+  border-radius: 8px;
+  padding: 8px 14px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  font-family: inherit;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.hist-btn-secundario-barra:hover { background: rgba(255,255,255,0.25); }
+
+/* Filtros en una fila */
+.hist-filtros { padding: 12px 14px; margin-bottom: 12px; }
+.hist-filtros-fila {
+  display: flex;
+  gap: 10px;
+  align-items: flex-end;
+  flex-wrap: wrap;
+}
+.hist-filtro { flex: 1; min-width: 130px; }
+.hist-filtro-fecha { flex: 0 0 140px; min-width: 130px; }
+.hist-filtro label {
+  font-size: 0.68rem;
+  color: var(--color-muted);
+  font-weight: 700;
+  display: block;
+  margin-bottom: 4px;
+  letter-spacing: 0.5px;
+}
+.hist-filtro input,
+.hist-filtro select {
+  width: 100%;
+  padding: 8px 11px;
+  border: 1.5px solid #d1d5db;
+  border-radius: 8px;
+  font-size: 0.84rem;
+  font-family: inherit;
+  background: #fff;
+  box-sizing: border-box;
+}
+.hist-btn-limpiar { flex-shrink: 0; }
+
+@media (max-width: 700px) {
+  .hist-filtros-fila { flex-direction: column; align-items: stretch; }
+  .hist-filtro, .hist-filtro-fecha { flex: 1 1 auto; min-width: 0; }
+  .hist-barra-seleccion { padding: 10px 12px; }
+  .hist-tabla { min-width: 880px; }
+}
 
