@@ -1,9 +1,9 @@
-<!DOCTYPE html>
+Ôªø<!DOCTYPE html>
 <html lang="es">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>ConfiguraciÛn ó APTIM PER⁄</title>
+  <title>Configuraci√≥n ‚Äî APTIM PER√ö</title>
   <link rel="stylesheet" href="css/styles.css">
   <link rel="manifest" href="manifest.json">
   <meta name="theme-color" content="#1B3A6B">
@@ -22,8 +22,8 @@
     </div>
   </div>
   <div class="header-texto">
-    <h1>ConfiguraciÛn</h1>
-    <p>APTIM PER⁄ S.A.C.</p>
+    <h1>Configuraci√≥n</h1>
+    <p>APTIM PER√ö S.A.C.</p>
   </div>
   <nav class="header-nav">
     <a href="index.html"     class="btn-nav">Inicio</a>
@@ -37,71 +37,71 @@
 
   <!-- -- HSE Login Card -- -->
   <div class="card" id="ehs-login-card" style="margin-top:20px;">
-    <div class="card-titulo"><span class="icono"><svg width="18" height="18" viewBox="0 0 20 20" fill="currentColor" style="vertical-align:-3px;margin-right:4px;"><path fill-rule="evenodd" d="M5 9V7a5 5 0 0110 0v2h1a2 2 0 012 2v6a2 2 0 01-2 2H4a2 2 0 01-2-2v-6a2 2 0 012-2h1zm2-2a3 3 0 116 0v4H7V7z" clip-rule="evenodd"/></svg></span> Acceso SecciÛn Protegida</div>
-    <p style="font-size:0.83rem;color:#6b7280;margin-bottom:16px;">Ingrese la contraseÒa HSE para acceder a GestiÛn de ¡reas y carga masiva de personal.</p>
+    <div class="card-titulo"><span class="icono"><svg width="18" height="18" viewBox="0 0 20 20" fill="currentColor" style="vertical-align:-3px;margin-right:4px;"><path fill-rule="evenodd" d="M5 9V7a5 5 0 0110 0v2h1a2 2 0 012 2v6a2 2 0 01-2 2H4a2 2 0 01-2-2v-6a2 2 0 012-2h1zm2-2a3 3 0 116 0v4H7V7z" clip-rule="evenodd"/></svg></span> Acceso Secci√≥n Protegida</div>
+    <p style="font-size:0.83rem;color:#6b7280;margin-bottom:16px;">Ingrese la contrase√±a HSE para acceder a Gesti√≥n de √Åreas y carga masiva de personal.</p>
     <div style="display:flex;gap:10px;">
-      <input type="password" id="ehs-pass-config" placeholder="ContraseÒa HSE" style="flex:1;padding:10px 14px;border:1.5px solid #d1d5db;border-radius:8px;font-size:0.9rem;" onkeydown="if(event.key==='Enter')verificarHSEConfig()">
+      <input type="password" id="ehs-pass-config" placeholder="Contrase√±a HSE" style="flex:1;padding:10px 14px;border:1.5px solid #d1d5db;border-radius:8px;font-size:0.9rem;" onkeydown="if(event.key==='Enter')verificarHSEConfig()">
       <button class="btn btn-primario" onclick="verificarHSEConfig()">Acceder</button>
     </div>
   </div>
 
-  <!-- -- ContraseÒa HSE -- -->
+  <!-- -- Contrase√±a HSE -- -->
   <div class="card" style="margin-top:20px;">
-    <div class="card-titulo"><span class="icono"><svg width="18" height="18" viewBox="0 0 20 20" fill="currentColor" style="vertical-align:-3px;margin-right:4px;"><path fill-rule="evenodd" d="M18 8a6 6 0 01-7.743 5.743L10 14l-1 1-1 1H6v2H2v-4l4.257-4.257A6 6 0 1118 8zm-6-4a1 1 0 100 2 2 2 0 012 2 1 1 0 102 0 4 4 0 00-4-4z" clip-rule="evenodd"/></svg></span> ContraseÒa de Acceso HSE</div>
+    <div class="card-titulo"><span class="icono"><svg width="18" height="18" viewBox="0 0 20 20" fill="currentColor" style="vertical-align:-3px;margin-right:4px;"><path fill-rule="evenodd" d="M18 8a6 6 0 01-7.743 5.743L10 14l-1 1-1 1H6v2H2v-4l4.257-4.257A6 6 0 1118 8zm-6-4a1 1 0 100 2 2 2 0 012 2 1 1 0 102 0 4 4 0 00-4-4z" clip-rule="evenodd"/></svg></span> Contrase√±a de Acceso HSE</div>
     <p style="font-size:0.83rem;color:#6b7280;margin-bottom:16px;line-height:1.6;">
-      Esta contraseÒa protege el acceso al Historial de Charlas.
+      Esta contrase√±a protege el acceso al Historial de Charlas.
     </p>
 
     <div class="form-grupo">
-      <label for="pass-actual">ContraseÒa actual</label>
+      <label for="pass-actual">Contrase√±a actual</label>
       <div class="password-wrapper">
-        <input type="password" id="pass-actual" placeholder="ContraseÒa actual">
+        <input type="password" id="pass-actual" placeholder="Contrase√±a actual">
         <button type="button" class="btn-eye" onclick="togglePassword(this)">
           <span class="eye-icon"><svg width="20" height="20" viewBox="0 0 20 20" fill="currentColor"><path d="M10 12a2 2 0 100-4 2 2 0 000 4z"/><path fill-rule="evenodd" d="M.458 10C1.732 5.943 5.522 3 10 3s8.268 2.943 9.542 7c-1.274 4.057-5.064 7-9.542 7S1.732 14.057.458 10zM14 10a4 4 0 11-8 0 4 4 0 018 0z" clip-rule="evenodd"/></svg></span>
         </button>
       </div>
     </div>
     <div class="form-grupo">
-      <label for="pass-nueva">Nueva contraseÒa</label>
+      <label for="pass-nueva">Nueva contrase√±a</label>
       <div class="password-wrapper">
-        <input type="password" id="pass-nueva" placeholder="MÌnimo 6 caracteres">
+        <input type="password" id="pass-nueva" placeholder="M√≠nimo 6 caracteres">
         <button type="button" class="btn-eye" onclick="togglePassword(this)">
           <span class="eye-icon"><svg width="20" height="20" viewBox="0 0 20 20" fill="currentColor"><path d="M10 12a2 2 0 100-4 2 2 0 000 4z"/><path fill-rule="evenodd" d="M.458 10C1.732 5.943 5.522 3 10 3s8.268 2.943 9.542 7c-1.274 4.057-5.064 7-9.542 7S1.732 14.057.458 10zM14 10a4 4 0 11-8 0 4 4 0 018 0z" clip-rule="evenodd"/></svg></span>
         </button>
       </div>
     </div>
     <div class="form-grupo">
-      <label for="pass-confirmar">Confirmar nueva contraseÒa</label>
+      <label for="pass-confirmar">Confirmar nueva contrase√±a</label>
       <div class="password-wrapper">
-        <input type="password" id="pass-confirmar" placeholder="Repetir nueva contraseÒa">
+        <input type="password" id="pass-confirmar" placeholder="Repetir nueva contrase√±a">
         <button type="button" class="btn-eye" onclick="togglePassword(this)">
           <span class="eye-icon"><svg width="20" height="20" viewBox="0 0 20 20" fill="currentColor"><path d="M10 12a2 2 0 100-4 2 2 0 000 4z"/><path fill-rule="evenodd" d="M.458 10C1.732 5.943 5.522 3 10 3s8.268 2.943 9.542 7c-1.274 4.057-5.064 7-9.542 7S1.732 14.057.458 10zM14 10a4 4 0 11-8 0 4 4 0 018 0z" clip-rule="evenodd"/></svg></span>
         </button>
       </div>
     </div>
     <div class="error-msg" id="pass-error" style="display:block;visibility:hidden;">Error</div>
-    <div id="pass-ok" style="display:none;color:#16a34a;font-size:0.88rem;margin-bottom:8px;"><svg width="14" height="14" viewBox="0 0 20 20" fill="currentColor" style="vertical-align:-2px;margin-right:3px;"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"/></svg> ContraseÒa actualizada correctamente</div>
+    <div id="pass-ok" style="display:none;color:#16a34a;font-size:0.88rem;margin-bottom:8px;"><svg width="14" height="14" viewBox="0 0 20 20" fill="currentColor" style="vertical-align:-2px;margin-right:3px;"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"/></svg> Contrase√±a actualizada correctamente</div>
 
-    <button class="btn btn-primario" onclick="cambiarPassword()"><svg width="16" height="16" viewBox="0 0 20 20" fill="currentColor" style="vertical-align:-3px;margin-right:4px;"><path fill-rule="evenodd" d="M18 8a6 6 0 01-7.743 5.743L10 14l-1 1-1 1H6v2H2v-4l4.257-4.257A6 6 0 1118 8zm-6-4a1 1 0 100 2 2 2 0 012 2 1 1 0 102 0 4 4 0 00-4-4z" clip-rule="evenodd"/></svg> Cambiar ContraseÒa</button>
+    <button class="btn btn-primario" onclick="cambiarPassword()"><svg width="16" height="16" viewBox="0 0 20 20" fill="currentColor" style="vertical-align:-3px;margin-right:4px;"><path fill-rule="evenodd" d="M18 8a6 6 0 01-7.743 5.743L10 14l-1 1-1 1H6v2H2v-4l4.257-4.257A6 6 0 1118 8zm-6-4a1 1 0 100 2 2 2 0 012 2 1 1 0 102 0 4 4 0 00-4-4z" clip-rule="evenodd"/></svg> Cambiar Contrase√±a</button>
 
     <p style="font-size:0.75rem;color:#9ca3af;margin-top:10px;">
-      ContraseÒa por defecto: <code>aptimehs2024</code>
+      Contrase√±a por defecto: <code>aptimehs2024</code>
     </p>
   </div>
 
-  <!-- -- GestiÛn de ¡reas -- -->
+  <!-- -- Gesti√≥n de √Åreas -- -->
   <div class="card" id="card-gestion-areas" style="display:none;">
-    <div class="card-titulo"><span class="icono"><svg width="18" height="18" viewBox="0 0 20 20" fill="currentColor" style="vertical-align:-3px;margin-right:4px;"><path d="M2 6a2 2 0 012-2h4l2 2h6a2 2 0 012 2v6a2 2 0 01-2 2H4a2 2 0 01-2-2V6z"/></svg></span> GestiÛn de ¡reas</div>
+    <div class="card-titulo"><span class="icono"><svg width="18" height="18" viewBox="0 0 20 20" fill="currentColor" style="vertical-align:-3px;margin-right:4px;"><path d="M2 6a2 2 0 012-2h4l2 2h6a2 2 0 012 2v6a2 2 0 01-2 2H4a2 2 0 01-2-2V6z"/></svg></span> Gesti√≥n de √Åreas</div>
     <div id="lista-areas" style="margin-bottom:12px;">
-      <p style="color:#9ca3af;font-size:0.82rem;">Cargando ·reas...</p>
+      <p style="color:#9ca3af;font-size:0.82rem;">Cargando √°reas...</p>
     </div>
     <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:10px;">
-      <input type="text" id="area-codigo" placeholder="CÛdigo (ej: MEC)" style="flex:1;min-width:100px;padding:10px 14px;border:1.5px solid #d1d5db;border-radius:8px;font-size:0.9rem;">
-      <input type="text" id="area-nombre" placeholder="Nombre del ·rea" style="flex:2;min-width:140px;padding:10px 14px;border:1.5px solid #d1d5db;border-radius:8px;font-size:0.9rem;">
-      <button class="btn btn-verde btn-chico" onclick="agregarAreaUI()">+ Agregar ¡rea</button>
+      <input type="text" id="area-codigo" placeholder="C√≥digo (ej: MEC)" style="flex:1;min-width:100px;padding:10px 14px;border:1.5px solid #d1d5db;border-radius:8px;font-size:0.9rem;">
+      <input type="text" id="area-nombre" placeholder="Nombre del √°rea" style="flex:2;min-width:140px;padding:10px 14px;border:1.5px solid #d1d5db;border-radius:8px;font-size:0.9rem;">
+      <button class="btn btn-verde btn-chico" onclick="agregarAreaUI()">+ Agregar √Årea</button>
     </div>
     <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:8px;">
-      <button class="btn btn-gris btn-chico" id="btn-inicializar-areas" onclick="inicializarAreasUI()"><svg width="16" height="16" viewBox="0 0 20 20" fill="currentColor" style="vertical-align:-3px;margin-right:4px;"><path fill-rule="evenodd" d="M4 2a1 1 0 011 1v1.586l1.293-1.293a7 7 0 111.414 10.5 1 1 0 01-1.414-1.416A5 5 0 1011 5a4.98 4.98 0 00-3.4 1.33L6.414 7.5H8a1 1 0 110 2H4a1 1 0 01-1-1V4.5V3a1 1 0 011-1z" clip-rule="evenodd"/></svg> Inicializar ·reas por defecto</button>
+      <button class="btn btn-gris btn-chico" id="btn-inicializar-areas" onclick="inicializarAreasUI()"><svg width="16" height="16" viewBox="0 0 20 20" fill="currentColor" style="vertical-align:-3px;margin-right:4px;"><path fill-rule="evenodd" d="M4 2a1 1 0 011 1v1.586l1.293-1.293a7 7 0 111.414 10.5 1 1 0 01-1.414-1.416A5 5 0 1011 5a4.98 4.98 0 00-3.4 1.33L6.414 7.5H8a1 1 0 110 2H4a1 1 0 01-1-1V4.5V3a1 1 0 011-1z" clip-rule="evenodd"/></svg> Inicializar √°reas por defecto</button>
       <button class="btn btn-gris btn-chico" onclick="migrarTrabajadoresUI()"><svg width="16" height="16" viewBox="0 0 20 20" fill="currentColor" style="vertical-align:-3px;margin-right:4px;"><path fill-rule="evenodd" d="M4 2a1 1 0 011 1v2.586A6.95 6.95 0 0110 3.05c2.9 0 5.36 1.767 6.43 4.28a1 1 0 01-1.85.74A5.05 5.05 0 006 7.414V9h2l-3.293 3.293L1 9h3V3a1 1 0 011-1zm12 14a1 1 0 01-1 1v-2.586A6.95 6.95 0 0110 16.95c-2.9 0-5.36-1.767-6.43-4.28a1 1 0 011.85-.74A5.05 5.05 0 0014 12.586V11h-2l3.293-3.293L19 11h-3v6a1 1 0 01-1 1z" clip-rule="evenodd"/></svg> Migrar trabajadores a SS.GG</button>
     </div>
     <div id="areas-msg" style="font-size:0.82rem;color:#6b7280;min-height:18px;"></div>
@@ -109,7 +109,7 @@
 
   <!-- -- Personal -- -->
   <div class="card">
-    <div class="card-titulo"><span class="icono"><svg width="18" height="18" viewBox="0 0 20 20" fill="currentColor" style="vertical-align:-3px;margin-right:4px;"><path d="M9 6a3 3 0 11-6 0 3 3 0 016 0zM17 6a3 3 0 11-6 0 3 3 0 016 0zM12.93 17c.046-.327.07-.66.07-1a6.97 6.97 0 00-1.5-4.33A5 5 0 0119 16v1h-6.07zM6 11a5 5 0 015 5v1H1v-1a5 5 0 015-5z"/></svg></span> GestiÛn de Personal</div>
+    <div class="card-titulo"><span class="icono"><svg width="18" height="18" viewBox="0 0 20 20" fill="currentColor" style="vertical-align:-3px;margin-right:4px;"><path d="M9 6a3 3 0 11-6 0 3 3 0 016 0zM17 6a3 3 0 11-6 0 3 3 0 016 0zM12.93 17c.046-.327.07-.66.07-1a6.97 6.97 0 00-1.5-4.33A5 5 0 0119 16v1h-6.07zM6 11a5 5 0 015 5v1H1v-1a5 5 0 015-5z"/></svg></span> Gesti√≥n de Personal</div>
     <p style="font-size:0.83rem;color:#6b7280;margin-bottom:14px;">
       Agregue, edite o desactive trabajadores de la lista maestra.
     </p>
@@ -144,10 +144,10 @@
     <div class="card-titulo"><span class="icono"><svg width="18" height="18" viewBox="0 0 20 20" fill="currentColor" style="vertical-align:-3px;margin-right:4px;"><path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z" clip-rule="evenodd"/></svg></span> Acerca del Sistema</div>
     <div style="font-size:0.83rem;color:#374151;line-height:2;">
       <b>Sistema:</b> Sistema de Capacitaciones y Charlas<br>
-      <b>Empresa:</b> APTIM PER⁄ S.A.C.<br>
+      <b>Empresa:</b> APTIM PER√ö S.A.C.<br>
       <b>Formato:</b> APTIMP-QA-FM-000030 Rev.8<br>
-      <b>VersiÛn:</b> v75<br>
-      <b>TecnologÌa:</b> PWA ó funciona en celular, tablet y PC<br>
+      <b>Versi√≥n:</b> v75<br>
+      <b>Tecnolog√≠a:</b> PWA ‚Äî funciona en celular, tablet y PC<br>
     </div>
   </div>
 
@@ -181,7 +181,7 @@ async function verificarHSEConfig() {
     await cargarAreasUI();
     mostrarToast('Acceso HSE concedido', 'exito');
   } else {
-    mostrarToast('ContraseÒa incorrecta', 'error');
+    mostrarToast('Contrase√±a incorrecta', 'error');
   }
 }
 
@@ -189,28 +189,28 @@ async function cargarAreasUI() {
   const areas = await DB.areas.todas();
   const lista = document.getElementById('lista-areas');
   if (!areas.length) {
-    lista.innerHTML = '<p style="color:#9ca3af;font-size:0.82rem;">No hay ·reas. Pulse "Inicializar ·reas por defecto".</p>';
+    lista.innerHTML = '<p style="color:#9ca3af;font-size:0.82rem;">No hay √°reas. Pulse "Inicializar √°reas por defecto".</p>';
     return;
   }
   lista.innerHTML = areas.map(a => `
     <div style="display:flex;align-items:center;gap:10px;padding:6px 0;border-bottom:1px solid #e5e7eb;">
       <span class="badge badge-azul">${a.codigo}</span>
       <span style="font-size:0.88rem;">${a.nombre}</span>
-      <button class="btn btn-rojo btn-chico" onclick="eliminarAreaUI('${a.id}','${a.codigo}')" style="margin-left:auto;">◊</button>
+      <button class="btn btn-rojo btn-chico" onclick="eliminarAreaUI('${a.id}','${a.codigo}')" style="margin-left:auto;">√ó</button>
     </div>`).join('');
 }
 
 async function agregarAreaUI() {
   const codigo = document.getElementById('area-codigo').value.trim().toUpperCase();
   const nombre = document.getElementById('area-nombre').value.trim();
-  if (!codigo || !nombre) { mostrarToast('Complete cÛdigo y nombre', 'advertencia'); return; }
+  if (!codigo || !nombre) { mostrarToast('Complete c√≥digo y nombre', 'advertencia'); return; }
   document.getElementById('areas-msg').textContent = 'Guardando...';
   await DB.areas.agregar(codigo, nombre);
   document.getElementById('area-codigo').value = '';
   document.getElementById('area-nombre').value = '';
   document.getElementById('areas-msg').textContent = '';
   await cargarAreasUI();
-  mostrarToast('¡rea agregada', 'exito');
+  mostrarToast('√Årea agregada', 'exito');
 }
 
 async function eliminarAreaUI(id, codigo) {
@@ -220,14 +220,14 @@ async function eliminarAreaUI(id, codigo) {
     mostrarToast(`No se puede eliminar: ${asignados.length} trabajador(es) asignados a ${codigo}`, 'error');
     return;
   }
-  if (!confirm(`øEliminar el ·rea ${codigo}?`)) return;
+  if (!confirm(`¬øEliminar el √°rea ${codigo}?`)) return;
   await DB.areas.eliminar(id);
   await cargarAreasUI();
-  mostrarToast('¡rea eliminada', 'exito');
+  mostrarToast('√Årea eliminada', 'exito');
 }
 
 async function inicializarAreasUI() {
-  document.getElementById('areas-msg').textContent = 'Inicializando ·reas...';
+  document.getElementById('areas-msg').textContent = 'Inicializando √°reas...';
   const r = await DB.areas.inicializar();
   document.getElementById('areas-msg').textContent = r.mensaje;
   await cargarAreasUI();
@@ -239,9 +239,9 @@ async function migrarTrabajadoresUI() {
   btn.disabled = true;
   document.getElementById('areas-msg').textContent = 'Migrando trabajadores...';
   const r = await DB.personal.migrarAreas('SS.GG');
-  document.getElementById('areas-msg').textContent = `MigraciÛn completa: ${r.actualizados} actualizados de ${r.total}`;
+  document.getElementById('areas-msg').textContent = `Migraci√≥n completa: ${r.actualizados} actualizados de ${r.total}`;
   btn.disabled = false;
-  mostrarToast(`MigraciÛn completa: ${r.actualizados} trabajadores actualizados`, 'exito');
+  mostrarToast(`Migraci√≥n completa: ${r.actualizados} trabajadores actualizados`, 'exito');
 }
 
 // Excel import
@@ -272,14 +272,14 @@ function mostrarPreviewExcel() {
   const preview = document.getElementById('excel-preview');
   const btnImportar = document.getElementById('btn-importar');
   if (!excelDatos.length) {
-    preview.innerHTML = '<p style="color:#dc2626;font-size:0.82rem;">No se encontraron filas v·lidas en el archivo.</p>';
+    preview.innerHTML = '<p style="color:#dc2626;font-size:0.82rem;">No se encontraron filas v√°lidas en el archivo.</p>';
     btnImportar.style.display = 'none';
     return;
   }
   preview.innerHTML = `
     <div style="overflow-x:auto;margin-top:10px;">
       <table class="tabla-registro" style="font-size:0.78rem;">
-        <thead><tr><th>DNI</th><th>Nombre</th><th>Empresa</th><th>Cargo</th><th>¡rea</th></tr></thead>
+        <thead><tr><th>DNI</th><th>Nombre</th><th>Empresa</th><th>Cargo</th><th>√Årea</th></tr></thead>
         <tbody>${excelDatos.map(r => `<tr><td>${r.dni}</td><td>${r.nombre}</td><td>${r.empresa}</td><td>${r.cargo}</td><td>${r.area}</td></tr>`).join('')}</tbody>
       </table>
     </div>`;
@@ -321,7 +321,7 @@ async function importarExcelUI() {
   excelDatos = [];
   document.getElementById('excel-preview').innerHTML = '';
   btn.style.display = 'none';
-  mostrarToast(`ImportaciÛn completa: ${importados} nuevos, ${omitidos} duplicados`, 'exito');
+  mostrarToast(`Importaci√≥n completa: ${importados} nuevos, ${omitidos} duplicados`, 'exito');
   const personal = await DB.personal.todos();
   const el = document.getElementById('total-personal-txt');
   if (el) el.textContent = 'Lista maestra actual: ' + personal.length + ' trabajador(es)';
@@ -342,23 +342,23 @@ function cambiarPassword() {
     errEl.style.visibility = 'visible'; return;
   }
   if (nueva.length < 6) {
-    errEl.textContent = 'La nueva contraseÒa debe tener al menos 6 caracteres.';
+    errEl.textContent = 'La nueva contrase√±a debe tener al menos 6 caracteres.';
     errEl.style.visibility = 'visible'; return;
   }
   if (nueva !== confirmar) {
-    errEl.textContent = 'Las contraseÒas nuevas no coinciden.';
+    errEl.textContent = 'Las contrase√±as nuevas no coinciden.';
     errEl.style.visibility = 'visible'; return;
   }
   DB.ehs.cambiarPass(actual, nueva).then(ok => {
     if (!ok) {
-      errEl.textContent = 'La contraseÒa actual es incorrecta.';
+      errEl.textContent = 'La contrase√±a actual es incorrecta.';
       errEl.style.visibility = 'visible'; return;
     }
     document.getElementById('pass-actual').value    = '';
     document.getElementById('pass-nueva').value     = '';
     document.getElementById('pass-confirmar').value = '';
     okEl.style.display = 'block';
-    mostrarToast('ContraseÒa actualizada correctamente', 'exito');
+    mostrarToast('Contrase√±a actualizada correctamente', 'exito');
   });
 }
 
@@ -395,7 +395,7 @@ function togglePassword(btn) {
 </script>
 
 <footer class="app-footer">
-  Creado por <strong>AR Tecnology</strong> ∑ Industrial engineering software
+  Creado por <strong>AR Tecnology</strong> ¬∑ Industrial engineering software
 </footer>
 
 </body>
