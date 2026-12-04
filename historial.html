@@ -133,6 +133,7 @@
     </div>
 
     <!-- Tabla de charlas (estilo Excel) -->
+    <div class="hist-tabla-wrap">
     <div class="hist-tabla-contenedor">
       <table class="hist-tabla">
         <thead class="hist-thead">
@@ -151,6 +152,7 @@
         </thead>
         <tbody id="hist-cuerpo"></tbody>
       </table>
+    </div>
     </div>
 
     <!-- Estado vacío -->
@@ -507,7 +509,9 @@ function deseleccionarTodo() {
 function actualizarBarraSeleccion() {
   const barra  = document.getElementById('hist-barra-seleccion');
   const n      = idsSeleccionados.size;
-  if (n > 0) {
+  const haySeleccion = n > 0;
+  document.body.classList.toggle('seleccion-activa', haySeleccion);
+  if (haySeleccion) {
     barra.classList.remove('oculto');
     const visiblesSel = charlasFiltradas.filter(c => idsSeleccionados.has(c.id)).length;
     const ocultas = n - visiblesSel;

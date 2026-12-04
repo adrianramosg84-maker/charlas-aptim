@@ -99,7 +99,7 @@
   </div>
 
   <!-- Grid: escáner + lista -->
-  <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px;" id="grid-principal">
+  <div style="display:grid;gap:12px;margin-top:12px;" id="grid-principal">
 
     <!-- ESCÁNER -->
     <div>
@@ -351,9 +351,6 @@ document.addEventListener('DOMContentLoaded', async () => {
       document.getElementById('resultados-busqueda').classList.remove('visible');
   });
 
-  ajustarLayout();
-  window.addEventListener('resize', ajustarLayout);
-
   // Actualizar buscador según método inicial
   actualizarBuscadorSegunMetodo();
 
@@ -380,15 +377,6 @@ document.addEventListener('DOMContentLoaded', async () => {
     sessionStorage.setItem('registro_area', selectArea.value);
   });
 });
-
-function ajustarLayout() {
-  const grid = document.getElementById('grid-principal');
-  if (window.innerWidth < 700) {
-    grid.style.gridTemplateColumns = '1fr';
-  } else {
-    grid.style.gridTemplateColumns = '1fr 1fr';
-  }
-}
 
 // ── Escáner ──
 async function iniciarEscaner() {

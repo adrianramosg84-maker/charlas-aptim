@@ -211,6 +211,11 @@ input, select, textarea,
   -webkit-appearance: none;
   width: 100%;
 }
+
+/* FIX 1: iOS auto-zoom prevention — font-size must be >= 16px on inputs */
+input, select, textarea {
+  font-size: 1rem !important;
+}
 input:focus, select:focus, textarea:focus,
 .form-grupo input:focus,
 .form-grupo textarea:focus,
@@ -1237,7 +1242,7 @@ input:focus, select:focus, textarea:focus,
   padding: 8px 11px;
   border: 1.5px solid #d1d5db;
   border-radius: 8px;
-  font-size: 0.84rem;
+  font-size: 1rem; /* was 0.84rem — iOS zooms on < 16px */
   font-family: inherit;
   background: #fff;
   box-sizing: border-box;
@@ -1251,3 +1256,66 @@ input:focus, select:focus, textarea:focus,
   .hist-tabla { min-width: 880px; }
 }
 
+/* ══════════════════════════════════════════════
+   FIXES DE RESPONSIVIDAD MÓVIL v76
+   ══════════════════════════════════════════════ */
+
+/* FIX 2: Grid del escáner — 2 columnas en escritorio, 1 en móvil */
+#grid-principal {
+  grid-template-columns: 1fr 1fr;
+}
+@media (max-width: 700px) {
+  #grid-principal {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* FIX 3: Contenedor tabla historial con scroll visible */
+.hist-tabla-wrap {
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  border-radius: 8px;
+}
+@media (max-width: 768px) {
+  .hist-tabla-wrap::after {
+    content: "← desliza para ver más →";
+    display: block;
+    text-align: center;
+    font-size: 11px;
+    color: #6B7280;
+    padding: 4px;
+    background: #F4F6F9;
+  }
+}
+
+/* FIX 4: Barra fija inferior — safe-area + padding body */
+.hist-barra-seleccion {
+  padding-bottom: calc(12px + env(safe-area-inset-bottom));
+}
+body.seleccion-activa {
+  padding-bottom: 80px;
+}
+
+/* FIX 5: Header-nav en tablets intermedias */
+@media (max-width: 768px) {
+  .header-nav {
+    gap: 4px;
+  }
+  .btn-nav {
+    padding: 5px 8px;
+    font-size: 0.72rem;
+  }
+}
+@media (max-width: 480px) {
+  .header-nav {
+    display: none;
+  }
+}
+
+/* FIX adicional: Botones tocables mínimos en móvil */
+@media (max-width: 768px) {
+  .btn-chico {
+    padding: 8px 12px;
+    min-height: 36px;
+  }
+}
