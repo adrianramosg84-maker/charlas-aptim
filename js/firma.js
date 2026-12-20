@@ -211,41 +211,5 @@ const Firma = (() => {
     init(canvasId, { altura: altura || 130, onFirma: callback });
   }
 
-  // WebAuthn — huella
-  async function registrarHuella(userId) {
-    if (!window.PublicKeyCredential)
-      throw new Error('Biometría no soportada en este dispositivo');
-    const ok = await PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable();
-    if (!ok) throw new Error('No se detectó sensor biométrico');
-    const challenge = new Uint8Array(32);
-    crypto.getRandomValues(challenge);
-    const cred = await navigator.credentials.create({ publicKey: {
-      challenge,
-      rp:   { name: 'APTIM Charlas', id: location.hostname || 'localhost' },
-      user: { id: new TextEncoder().encode(String(userId)), name: String(userId), displayName: String(userId) },
-      pubKeyCredParams: [{ alg: -7, type: 'public-key' }],
-      authenticatorSelection: { authenticatorAttachment: 'platform', userVerification: 'required' },
-      timeout: 60000, attestation: 'none'
-    }});
-    const ids = JSON.parse(localStorage.getItem('biom_creds') || '{}');
-    ids[String(userId)] = btoa(String.fromCharCode(...new Uint8Array(cred.rawId)));
-    localStorage.setItem('biom_creds', JSON.stringify(ids));
-    return cred;
-  }
-
-  async function verificarHuella(userId) {
-    if (!window.PublicKeyCredential) throw new Error('Biometría no soportada');
-    const ids = JSON.parse(localStorage.getItem('biom_creds') || '{}');
-    if (!ids[String(userId)]) throw new Error('No hay huella registrada');
-    const challenge = new Uint8Array(32);
-    crypto.getRandomValues(challenge);
-    const credId = Uint8Array.from(atob(ids[String(userId)]), c => c.charCodeAt(0));
-    return await navigator.credentials.get({ publicKey: {
-      challenge,
-      allowCredentials: [{ id: credId, type: 'public-key' }],
-      userVerification: 'required', timeout: 60000
-    }});
-  }
-
-  return { init, limpiar, obtenerDataURL, tieneFirma, initModal, ajustarCanvas, registrarHuella, verificarHuella };
+  return { init, limpiar, obtenerDataURL, tieneFirma, initModal, ajustarCanvas };
 })();

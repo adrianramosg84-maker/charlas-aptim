@@ -76,6 +76,7 @@
         <p style="font-size:0.78rem; color:#6b7280;" id="total-charlas-texto"></p>
       </div>
       <div style="margin-left:auto; display:flex; gap:8px; flex-wrap:wrap;">
+        <button class="btn btn-gris btn-chico" onclick="limpiarCharlasHuerfanas()">🧹 Limpiar charlas vacías</button>
         <button class="btn btn-gris btn-chico" onclick="mostrarCambioPass()"><svg width="16" height="16" viewBox="0 0 20 20" fill="currentColor" style="vertical-align:-3px;margin-right:4px;"><path fill-rule="evenodd" d="M18 8a6 6 0 01-7.743 5.743L10 14l-1 1-1 1H6v2H2v-4l4.257-4.257A6 6 0 1118 8zm-6-4a1 1 0 100 2 2 2 0 012 2 1 1 0 102 0 4 4 0 00-4-4z" clip-rule="evenodd"/></svg> Cambiar contraseña</button>
         <button class="btn btn-gris btn-chico" onclick="cerrarSesionHSE()"><svg width="16" height="16" viewBox="0 0 20 20" fill="currentColor" style="vertical-align:-3px;margin-right:4px;"><path fill-rule="evenodd" d="M3 3a1 1 0 00-1 1v12a1 1 0 102 0V4a1 1 0 00-1-1zm10.293 9.293a1 1 0 001.414 1.414l3-3a1 1 0 000-1.414l-3-3a1 1 0 10-1.414 1.414L14.586 9H7a1 1 0 100 2h7.586l-1.293 1.293z" clip-rule="evenodd"/></svg> Salir</button>
       </div>
@@ -675,10 +676,38 @@ async function ejecutarEliminarCharla() {
 // ----------------------------------------------
 //  COMPLETAR CHARLA ABIERTA
 // ----------------------------------------------
-function completarCharla(charlaId) {
-  // Guardar el ID en sessionStorage y redirigir a cierre.html
+async function completarCharla(charlaId) {
+  const charla = await DB.charlas.obtener(charlaId);
   sessionStorage.setItem('charla_id_activa', String(charlaId));
+  if (charla && charla.area) {
+    sessionStorage.setItem('registro_area', charla.area);
+  } else {
+    sessionStorage.removeItem('registro_area');
+  }
   window.location.href = 'cierre.html';
+}
+
+// ----------------------------------------------
+//  LIMPIAR CHARLAS VACÍAS (abiertas + 0 asistentes)
+// ----------------------------------------------
+async function limpiarCharlasHuerfanas() {
+  const huerfanas = todasLasCharlas.filter(c => c.estado === 'abierta' && (c.totalAsistentes || 0) === 0);
+  if (!huerfanas.length) {
+    mostrarToast('No hay charlas vacías para limpiar', 'info');
+    return;
+  }
+  mostrarOverlay('Limpiando charlas vacías...');
+  try {
+    for (const c of huerfanas) {
+      await DB.charlas.eliminar(c.id);
+    }
+    await cargarCharlas();
+    mostrarToast(huerfanas.length + ' charla' + (huerfanas.length !== 1 ? 's' : '') + ' vacía' + (huerfanas.length !== 1 ? 's' : '') + ' eliminada' + (huerfanas.length !== 1 ? 's' : ''), 'exito');
+  } catch(e) {
+    mostrarToast('Error al limpiar: ' + e.message, 'error');
+  } finally {
+    ocultarOverlay();
+  }
 }
 
 // ----------------------------------------------

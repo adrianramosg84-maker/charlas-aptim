@@ -106,7 +106,7 @@
     <div class="form-grupo" id="cap-interno-wrap">
       <label for="cap-dni">DNI del Capacitador <span class="req">*</span></label>
       <div style="display:flex;gap:8px;">
-        <input type="text" id="cap-dni" placeholder="Ingrese DNI" autocomplete="off" inputmode="numeric" style="flex:1;" onkeydown="if(event.key==='Enter'){event.preventDefault();buscarCapacitadorDNI();}">
+        <input type="text" id="cap-dni" placeholder="Ingrese DNI" autocomplete="off" inputmode="numeric" maxlength="12" style="flex:1;" onkeydown="if(event.key==='Enter'){event.preventDefault();buscarCapacitadorDNI();}">
         <button type="button" class="btn btn-primario" onclick="buscarCapacitadorDNI()" style="white-space:nowrap;padding:10px 16px;"><svg width="16" height="16" viewBox="0 0 20 20" fill="currentColor" style="vertical-align:-3px;margin-right:4px;"><path fill-rule="evenodd" d="M8 4a4 4 0 100 8 4 4 0 000-8zM2 8a6 6 0 1110.47 4.47l3.53 3.53a1 1 0 01-1.414 1.414l-3.53-3.53A6 6 0 012 8z" clip-rule="evenodd"/></svg> Buscar</button>
       </div>
     </div>

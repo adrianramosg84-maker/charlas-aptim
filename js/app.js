@@ -163,22 +163,6 @@ function nombreArchivoPDF(charlaConfig) {
 }
 
 // ─────────────────────────────────────────────
-//  Datos fijos de la empresa (para el PDF)
-// ─────────────────────────────────────────────
-const EMPRESA = {
-  razonSocial:    'APTIM PERÚ S.A.C.',
-  ruc:            '20601961009',
-  domicilio:      'Calle 2 Zona B-1 mz. A1 lt. 2, urb. Las Vertientes de Lurín, Villa el Salvador-Lima-Lima-Perú',
-  actividad:      'Actividades de arquitectura e ingeniería y actividades conexas de consultoría técnica',
-  numFormato:     'APTIMP-QA-FM-000030',
-  revision:       '8',
-  fechaAprobacion:'16/06/2026',
-  docMatriz:      'APTIMP-HS-PR-501900'
-};
-
-window.EMPRESA = EMPRESA;
-
-// ─────────────────────────────────────────────
 //  Efecto de toque (.tocado) en todos los botones
 // ─────────────────────────────────────────────
 document.addEventListener('pointerdown', function(e) {

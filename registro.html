@@ -144,6 +144,7 @@
                    style="font-size:1.1rem;font-weight:700;letter-spacing:2px;">
             <button class="btn btn-verde btn-chico" onclick="registrarDesdeDNI()"><svg width="16" height="16" viewBox="0 0 20 20" fill="currentColor" style="vertical-align:-3px;margin-right:4px;"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"/></svg></button>
           </div>
+          <small style="font-size:0.72rem;color:#6b7280;margin-top:3px;display:block;">DNI (8 dígitos), CE o Pasaporte (alfanumérico)</small>
         </div>
 
         <!-- Resultado del scan -->
@@ -376,6 +377,25 @@ document.addEventListener('DOMContentLoaded', async () => {
   selectArea.addEventListener('change', () => {
     sessionStorage.setItem('registro_area', selectArea.value);
   });
+
+  // Restaurar método de registro guardado en sessionStorage
+  const metodoGuardado = sessionStorage.getItem('registro_metodo');
+  if (metodoGuardado) {
+    const radio = document.querySelector(`input[name="metodo"][value="${metodoGuardado}"]`);
+    if (radio) {
+      // Desmarcar todos
+      document.querySelectorAll('input[name="metodo"]').forEach(r => {
+        r.checked = false;
+        r.closest('label').style.borderColor = '#d1d5db';
+        r.closest('label').style.background = '#fff';
+      });
+      // Marcar el guardado
+      radio.checked = true;
+      radio.closest('label').style.borderColor = '#2563a8';
+      radio.closest('label').style.background = '#dbeafe';
+      actualizarBuscadorSegunMetodo();
+    }
+  }
 });
 
 // ── Escáner ──
@@ -419,7 +439,7 @@ async function cambiarCamara() {
 async function procesarDNI(dni) {
   if (procesando) return;
   dni = String(dni).trim();
-  if (!dni || dni.length < 6) return;
+  if (!dni || dni.length < 5) return;
 
   const ahora = Date.now();
   if (dni === ultimoDNIescaneado && (ahora - ultimoTiempoEscaneo) < 3000) return;
