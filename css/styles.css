@@ -1090,10 +1090,31 @@ input:focus, select:focus, textarea:focus,
   margin-left: 2px;
 }
 #hist-check-todos {
-  width: 15px;
-  height: 15px;
+  width: 18px;
+  height: 18px;
   cursor: pointer;
   accent-color: #1B3A6B;
+  appearance: none;
+  -webkit-appearance: none;
+  border: 2px solid #CBD5E1;
+  border-radius: 4px;
+  background: white;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  transition: all 150ms;
+}
+#hist-check-todos:checked {
+  background: #1B3A6B;
+  border-color: #1B3A6B;
+}
+#hist-check-todos:checked::after {
+  content: "✓";
+  color: white;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1;
 }
 
 /* Celdas */
@@ -1114,10 +1135,31 @@ input:focus, select:focus, textarea:focus,
 .hist-tr.abierta { border-left: 3px solid #f59e0b; }
 .hist-tr.abierta td:first-child { padding-left: 9px; }
 .hist-check-fila {
-  width: 15px;
-  height: 15px;
+  width: 18px;
+  height: 18px;
   cursor: pointer;
   accent-color: #1B3A6B;
+  appearance: none;
+  -webkit-appearance: none;
+  border: 2px solid #CBD5E1;
+  border-radius: 4px;
+  background: white;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  transition: all 150ms;
+}
+.hist-check-fila:checked {
+  background: #1B3A6B;
+  border-color: #1B3A6B;
+}
+.hist-check-fila:checked::after {
+  content: "✓";
+  color: white;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1;
 }
 
 /* Columnas */

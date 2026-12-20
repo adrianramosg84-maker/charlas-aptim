@@ -1,4 +1,4 @@
-/**
+﻿/**
  * pdf.js v8 FINAL — coordenadas verificadas visualmente
  * PDF: 842 x 595 pts (formato_v2.pdf)
  * APTIM PERU S.A.C.
@@ -138,7 +138,17 @@ const GenerarPDF = (() => {
         T(page, trunc(otroTipo.toUpperCase(), 8), 726, yS(YT.checkboxes, 7), 7);
       }
 
-      T(page, trunc((charlaConfig.tema||'').toUpperCase(), 45), 82, yS(YT.tema, 8), 8);
+      // Tema — 2 lineas max, 55 chars por linea, respeta palabras completas
+      const temaCompleto = (charlaConfig.tema || '').toUpperCase();
+      const palabrasTema = temaCompleto.split(' ');
+      let tL1 = ''; let tL2 = '';
+      for (const pal of palabrasTema) {
+        const c1 = tL1 ? tL1 + ' ' + pal : pal;
+        if (c1.length <= 55) { tL1 = c1; }
+        else { tL2 = tL2 ? tL2 + ' ' + pal : pal; }
+      }
+      T(page, tL1, 82, yS(YT.tema, 8), 8);
+      if (tL2) T(page, trunc(tL2, 60), 82, yS(YT.tema + 10, 8), 8);
       T(page, trunc(charlaConfig.capacitador||'', 38), 392, yS(YT.capacitador, 7), 7);
       await dibujarImg(docFinal, page,
         charlaConfig.firmaCapacitador,
