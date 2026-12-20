@@ -1,7 +1,7 @@
-{
+﻿{
   "name": "Charlas 5 Min — APTIM PERÚ",
   "short_name": "Charlas APTIM",
-  "description": "Sistema de registro de asistencia a charlas de 5 minutos diarias. APTIM PERÚ S.A.C.",
+  "description": "Sistema de Capacitaciones y Charlas. APTIM PERÚ S.A.C.",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",

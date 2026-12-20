@@ -9,14 +9,28 @@
       "pdfs/**",
       "firestore.rules",
       "firestore.indexes.json",
-      "storage.rules"
-    ],
-    "rewrites": [
-      { "source": "**", "destination": "/index.html" }
+      "storage.rules",
+      ".agents/**",
+      "generar_*.py",
+      "Presentacion_*.html",
+      "Presentacion_*.pptx",
+      "Presentacion_*.pdf"
     ],
     "headers": [
       {
         "source": "service-worker.js",
+        "headers": [{ "key": "Cache-Control", "value": "no-cache" }]
+      },
+      {
+        "source": "**/*.css",
+        "headers": [{ "key": "Cache-Control", "value": "no-cache" }]
+      },
+      {
+        "source": "**/*.js",
+        "headers": [{ "key": "Cache-Control", "value": "no-cache" }]
+      },
+      {
+        "source": "**/*.html",
         "headers": [{ "key": "Cache-Control", "value": "no-cache" }]
       }
     ]

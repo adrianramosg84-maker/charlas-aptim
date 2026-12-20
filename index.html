@@ -132,15 +132,34 @@ function cerrarModalPendiente() {
 
 <script>
 if ('serviceWorker' in navigator) {
+  // Limpiar cachés viejos
   if ('caches' in window) {
     caches.keys().then(keys => {
       keys.forEach(k => {
-        if (k !== 'charlas-aptim-v76') caches.delete(k);
+        if (k !== 'charlas-aptim-v77') caches.delete(k);
       });
     });
   }
   window.addEventListener('load', () => {
     navigator.serviceWorker.register('./service-worker.js')
+      .then(reg => {
+        // Escuchar mensajes del SW — recargar cuando se actualice
+        navigator.serviceWorker.addEventListener('message', e => {
+          if (e.data && e.data.tipo === 'SW_ACTUALIZADO') {
+            window.location.reload();
+          }
+        });
+        // Forzar actualización si hay un SW en espera
+        if (reg.waiting) reg.waiting.postMessage({ tipo: 'SKIP_WAITING' });
+        reg.addEventListener('updatefound', () => {
+          const nuevo = reg.installing;
+          nuevo.addEventListener('statechange', () => {
+            if (nuevo.state === 'installed' && navigator.serviceWorker.controller) {
+              nuevo.postMessage({ tipo: 'SKIP_WAITING' });
+            }
+          });
+        });
+      })
       .catch(err => console.warn('SW:', err));
   });
 }
