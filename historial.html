@@ -169,6 +169,7 @@
 <div class="hist-barra-seleccion oculto" id="hist-barra-seleccion">
   <span id="hist-seleccion-texto" class="hist-seleccion-texto">0 charlas seleccionadas</span>
   <button class="btn btn-verde btn-chico" id="hist-btn-descargar" onclick="descargarMultipleSeleccionadas()"><span id="hist-btn-descargar-texto">Descargar seleccionadas (0)</span></button>
+  <button class="btn btn-rojo btn-chico" id="hist-btn-eliminar" onclick="eliminarMultipleSeleccionadas()"><span id="hist-btn-eliminar-texto">Eliminar seleccionadas (0)</span></button>
   <button class="btn hist-btn-secundario-barra" onclick="deseleccionarTodo()">Deseleccionar todo</button>
 </div>
 
@@ -507,6 +508,38 @@ function deseleccionarTodo() {
   actualizarBarraSeleccion();
 }
 
+async function eliminarMultipleSeleccionadas() {
+  const n = idsSeleccionados.size;
+  if (!n) return;
+  const confirmMsg = `¿Eliminar ${n} charla${n > 1 ? 's' : ''} seleccionada${n > 1 ? 's' : ''}?\n\nEsta acción eliminará las charlas y todos sus registros de asistencia permanentemente.`;
+  if (!confirm(confirmMsg)) return;
+
+  const ids = [...idsSeleccionados];
+  mostrarOverlay(`Eliminando ${n} charla${n > 1 ? 's' : ''}...`);
+  let eliminadas = 0; let errores = 0;
+
+  for (const id of ids) {
+    try {
+      await DB.charlas.eliminar(id);
+      eliminadas++;
+      document.getElementById('texto-carga-hist').textContent =
+        `Eliminando... ${eliminadas} de ${n}`;
+    } catch(e) {
+      errores++;
+    }
+  }
+
+  deseleccionarTodo();
+  await cargarCharlas();
+  ocultarOverlay();
+
+  if (errores === 0) {
+    mostrarToast(`${eliminadas} charla${eliminadas > 1 ? 's' : ''} eliminada${eliminadas > 1 ? 's' : ''} correctamente`, 'exito');
+  } else {
+    mostrarToast(`${eliminadas} eliminadas, ${errores} con error`, 'aviso');
+  }
+}
+
 function actualizarBarraSeleccion() {
   const barra  = document.getElementById('hist-barra-seleccion');
   const n      = idsSeleccionados.size;
@@ -520,6 +553,7 @@ function actualizarBarraSeleccion() {
       `${n} charla${n > 1 ? 's' : ''} seleccionada${n > 1 ? 's' : ''}` +
       (ocultas > 0 ? ` (${ocultas} oculta${ocultas > 1 ? 's' : ''} por el filtro)` : '');
     document.getElementById('hist-btn-descargar-texto').textContent = `Descargar seleccionadas (${n})`;
+    document.getElementById('hist-btn-eliminar-texto').textContent  = `Eliminar seleccionadas (${n})`;
     ajustarPaddingBarra();
   } else {
     barra.classList.add('oculto');

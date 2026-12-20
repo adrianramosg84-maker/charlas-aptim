@@ -136,7 +136,7 @@ if ('serviceWorker' in navigator) {
   if ('caches' in window) {
     caches.keys().then(keys => {
       keys.forEach(k => {
-        if (k !== 'charlas-aptim-v82') caches.delete(k);
+        if (k !== 'charlas-aptim-v83') caches.delete(k);
       });
     });
   }
